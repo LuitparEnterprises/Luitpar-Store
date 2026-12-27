@@ -1,7 +1,8 @@
 {
   "name": "LUITPAR Enterprises — Assam Tea",
   "short_name": "LUITPAR",
-  "start_url": "/",
+  "start_url": "/Luitpar-Store/",
+  "scope": "/Luitpar-Store/",
   "display": "standalone",
   "background_color": "#0f3d1e",
   "theme_color": "#0f3d1e",
