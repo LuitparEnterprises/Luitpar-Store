@@ -554,9 +554,10 @@
       display: flex;
       flex-direction: column;
       padding: 18px;
+overscroll-behavior: contain;
     }
     .drawer.open { right: 0; }
-    .drawer-items { flex: 1; overflow-y: auto; margin: 14px 0; display: grid; gap: 10px; align-content: start; }
+    .drawer-items { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: 14px 0; display: grid; gap: 10px; align-content: start; }
     .cart-row {
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -822,13 +823,39 @@
       <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px;">
         <span>Total</span>
         <span id="cartTotal">₹0</span>
-      </div><div id="checkout-customer-fields" style="margin-bottom:10px;">
+      </div>
+
+  <div id="gst-summary-box" style="font-size:13px; border-top:1px solid #ddd; padding:8px 0; margin-bottom:8px;">
+    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+      <span>Subtotal</span>
+      <span id="cartSubtotal">₹0.00</span>
+    </div>
+    <div id="gst-cgst-row" style="display:flex; justify-content:space-between; margin-bottom:4px; color:#555;">
+      <span>CGST (2.5%)</span>
+      <span id="cartCgst">₹0.00</span>
+    </div>
+    <div id="gst-sgst-row" style="display:flex; justify-content:space-between; margin-bottom:4px; color:#555;">
+      <span>SGST (2.5%)</span>
+      <span id="cartSgst">₹0.00</span>
+    </div>
+    <div id="gst-igst-row" style="display:none; justify-content:space-between; margin-bottom:4px; color:#555;">
+      <span>IGST (5%)</span>
+      <span id="cartIgst">₹0.00</span>
+    </div>
+  </div>
+
+  <div id="checkout-customer-fields" style="margin-bottom:10px;">
     <input id="cust-name" type="text" placeholder="Your Full Name" style="width:100%; box-sizing:border-box; padding:8px; margin-bottom:6px; border:1px solid #ccc; border-radius:6px;">
     <input id="cust-phone" type="tel" placeholder="Phone Number (10 digits)" style="width:100%; box-sizing:border-box; padding:8px; margin-bottom:6px; border:1px solid #ccc; border-radius:6px;">
-    <input id="cust-address" type="text" placeholder="Full Delivery Address" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #ccc; border-radius:6px;">
+    <input id="cust-address" type="text" placeholder="Full Delivery Address" style="width:100%; box-sizing:border-box; padding:8px; margin-bottom:6px; border:1px solid #ccc; border-radius:6px;">
+    <select id="cust-state" onchange="updateCartGstBreakdown()" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #ccc; border-radius:6px; background:#fff;">
+      <option value="Assam" selected>Assam (CGST 2.5% + SGST 2.5%)</option>
+      <option value="Other">Outside Assam (IGST 5%)</option>
+    </select>
   </div>
-  <button class="btn-solid" style="padding:10px;font-size:14px;" onclick="submitCartOrder()">Checkout</button>
-    </div>
+
+  <button type="button" class="btn-solid" style="padding:10px;font-size:14px;width:100%;" onclick="submitCartOrder()">Checkout</button>
+</div>
   </div>
 
   <script>
@@ -1017,6 +1044,40 @@
     return data;
   }
 
+const SELLER_STATE = 'Assam';
+const GST_RATE = 0.05;
+
+function updateCartGstBreakdown() {
+  const totalEl = document.getElementById('cartTotal');
+  const subtotalText = totalEl ? totalEl.textContent : '0';
+  const subtotal = Number(subtotalText.replace(/[^\d.]/g, '')) || 0;
+
+  const stateEl = document.getElementById('cust-state');
+  const deliveryState = stateEl ? stateEl.value : SELLER_STATE;
+  const isIntraState = (deliveryState === SELLER_STATE);
+
+  const gstAmount = +(subtotal * GST_RATE).toFixed(2);
+  const grandTotal = +(subtotal + gstAmount).toFixed(2);
+
+  document.getElementById('cartSubtotal').textContent = '₹' + subtotal.toFixed(2);
+
+  if (isIntraState) {
+    const halfGst = +(gstAmount / 2).toFixed(2);
+    document.getElementById('gst-cgst-row').style.display = 'flex';
+    document.getElementById('gst-sgst-row').style.display = 'flex';
+    document.getElementById('gst-igst-row').style.display = 'none';
+    document.getElementById('cartCgst').textContent = '₹' + halfGst.toFixed(2);
+    document.getElementById('cartSgst').textContent = '₹' + halfGst.toFixed(2);
+  } else {
+    document.getElementById('gst-cgst-row').style.display = 'none';
+    document.getElementById('gst-sgst-row').style.display = 'none';
+    document.getElementById('gst-igst-row').style.display = 'flex';
+    document.getElementById('cartIgst').textContent = '₹' + gstAmount.toFixed(2);
+  }
+
+  return { subtotal, gstAmount, grandTotal, isIntraState };
+}
+
 async function submitCartOrder() {
   const customerName = document.getElementById('cust-name').value.trim();
   const phone = document.getElementById('cust-phone').value.trim();
@@ -1027,23 +1088,35 @@ async function submitCartOrder() {
     return;
   }
 
-  const totalText = document.getElementById('cartTotal').textContent || '0';
-  const totalAmount = Number(totalText.replace(/[^\d]/g, '')) || 0;
-
-  if (totalAmount <= 0) {
+  const { subtotal, gstAmount, grandTotal, isIntraState } = updateCartGstBreakdown();
+  if (subtotal <= 0) {
     alert('Your cart is empty.');
     return;
   }
+
+  const closeBtn = document.getElementById('closeCartBtn');
+  if (closeBtn) closeBtn.click();
+
+  const taxLabel = isIntraState
+    ? `CGST 2.5% + SGST 2.5%: ₹${gstAmount} (Dispatch: Goalpara, Assam)`
+    : `IGST 5%: ₹${gstAmount} (Dispatch: Goalpara, Assam)`;
 
   await handleCheckout({
     customerName,
     phone,
     address,
-    productName: 'Luitpar Premium Tea Order',
+    productName: `Luitpar Premium Tea Order (Subtotal ₹${subtotal}, ${taxLabel})`,
     quantity: 1,
-    totalAmount
+    totalAmount: grandTotal
   });
-}  
+}
+
+const cartTotalObserver = new MutationObserver(() => updateCartGstBreakdown());
+const cartTotalNode = document.getElementById('cartTotal');
+if (cartTotalNode) {
+  cartTotalObserver.observe(cartTotalNode, { childList: true, characterData: true, subtree: true });
+}
+updateCartGstBreakdown();
 
 async function handleCheckout({ customerName, phone, address, productName, quantity, totalAmount }) {
     const order = await placeRealOrder({
