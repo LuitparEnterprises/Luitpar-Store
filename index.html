@@ -822,8 +822,12 @@
       <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px;">
         <span>Total</span>
         <span id="cartTotal">₹0</span>
-      </div>
-      <button class="btn-solid" style="padding:10px;font-size:14px;" onclick="alert('Proceed to UPI / Checkout!')">Checkout</button>
+      </div><div id="checkout-customer-fields" style="margin-bottom:10px;">
+    <input id="cust-name" type="text" placeholder="Your Full Name" style="width:100%; box-sizing:border-box; padding:8px; margin-bottom:6px; border:1px solid #ccc; border-radius:6px;">
+    <input id="cust-phone" type="tel" placeholder="Phone Number (10 digits)" style="width:100%; box-sizing:border-box; padding:8px; margin-bottom:6px; border:1px solid #ccc; border-radius:6px;">
+    <input id="cust-address" type="text" placeholder="Full Delivery Address" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #ccc; border-radius:6px;">
+  </div>
+  <button class="btn-solid" style="padding:10px;font-size:14px;" onclick="submitCartOrder()">Checkout</button>
     </div>
   </div>
 
@@ -1013,7 +1017,35 @@
     return data;
   }
 
-  async function handleCheckout({ customerName, phone, address, productName, quantity, totalAmount }) {
+async function submitCartOrder() {
+  const customerName = document.getElementById('cust-name').value.trim();
+  const phone = document.getElementById('cust-phone').value.trim();
+  const address = document.getElementById('cust-address').value.trim();
+
+  if (!customerName || !phone || !address) {
+    alert('Please fill in your Name, Phone Number, and Delivery Address.');
+    return;
+  }
+
+  const totalText = document.getElementById('cartTotal').textContent || '0';
+  const totalAmount = Number(totalText.replace(/[^\d]/g, '')) || 0;
+
+  if (totalAmount <= 0) {
+    alert('Your cart is empty.');
+    return;
+  }
+
+  await handleCheckout({
+    customerName,
+    phone,
+    address,
+    productName: 'Luitpar Premium Tea Order',
+    quantity: 1,
+    totalAmount
+  });
+}  
+
+async function handleCheckout({ customerName, phone, address, productName, quantity, totalAmount }) {
     const order = await placeRealOrder({
       customerName, phone, address, productName, quantity, totalAmount, paymentMethod: 'UPI'
     });
