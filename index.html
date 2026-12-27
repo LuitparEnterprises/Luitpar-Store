@@ -722,10 +722,10 @@ overscroll-behavior: contain;
         <p style="margin:4px 0; font-size:14px;">Amount to Pay: <strong>₹<span id="pay-amount"></span></strong></p>
 
         <div style="background:#fff; padding:8px 10px; border-radius:6px; border:1px dashed #0f3d1e; margin:10px 0;">
-          <span style="font-size:12px; color:#555;">Pay to Slice UPI ID:</span><br>
-          <strong id="merchant-upi-id" style="font-size:14px; color:#0f3d1e;">s1026906652084422@slc</strong>
-          <button type="button" onclick="copyUpiId()" style="margin-left:8px; padding:3px 8px; cursor:pointer; font-size:12px;">Copy</button>
-        </div>
+    <span style="font-size:12px; color:#555;">Pay to Slice UPI ID:</span><br>
+    <strong id="merchant-upi-id" style="font-size:14px; color:#0f3d1e;">s1026906652084422@slc</strong>
+    <button type="button" onclick="copyUpiId()" style="margin-left:8px; padding:3px 8px; cursor:pointer; font-size:12px;">Copy</button>
+  </div>
 
         <a id="upi-deep-link" href="#" style="display:inline-block; background:#0f3d1e; color:#fff; padding:8px 12px; border-radius:6px; text-decoration:none; font-size:13px; margin-bottom:10px;">
           Open UPI App (GPay / PhonePe / Paytm)
@@ -1179,6 +1179,13 @@ async function handleCheckout({ customerName, phone, address, productName, quant
     activeOrderId = order.order_id;
     document.getElementById('pay-order-id').textContent = order.order_id;
     document.getElementById('pay-amount').textContent = totalAmount;
+const upiId = 's1026906652084422@slc';
+const upiLink = `upi://pay?pa=${upiId}&pn=Luitpar%20Enterprises&am=${totalAmount}&cu=INR&tn=${encodeURIComponent(order.order_id)}`;
+const qrImg = document.getElementById('upi-qr-img');
+if (qrImg) {
+  qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
+  qrImg.style.display = 'block';
+}
 
     const upiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${encodeURIComponent(totalAmount)}&cu=INR&tn=${encodeURIComponent('Order ' + order.order_id)}`;
     document.getElementById('upi-deep-link').href = upiUrl;
