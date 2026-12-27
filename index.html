@@ -9,7 +9,8 @@
   <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --green-dark: #143d22;
@@ -708,11 +709,48 @@
       </div>
 
       <!-- Right Track & Promo -->
-      <aside id="track">
-        <div class="track-card">
-          <h3>📍 Track Your Order</h3>
-          <input type="text" class="track-input" id="orderRefInput" placeholder="Enter Order No. (e.g. ORD7845)" />
-          <button class="btn-solid" id="trackBtn">Track Order →</button>
+  <aside id="track">
+    <div class="track-card">
+      <h3>Track Your Order</h3>
+      <input type="text" class="track-input" id="orderRefInput" placeholder="Enter Order No. (e.g. ORD7845)" />
+      <button class="btn-solid" id="trackBtn">Track Order →</button>
+
+      <div id="upi-payment-box" style="display:none; border:1px solid #0f3d1e; border-radius:10px; padding:14px; margin-top:14px; background:#f4f9f5; text-align:left;">
+        <h4 style="margin:0 0 8px 0; color:#0f3d1e;">Complete Payment via UPI (Zero Fee)</h4>
+        <p style="margin:4px 0; font-size:14px;">Order ID: <strong id="pay-order-id"></strong></p>
+        <p style="margin:4px 0; font-size:14px;">Amount to Pay: <strong>₹<span id="pay-amount"></span></strong></p>
+
+        <div style="background:#fff; padding:8px 10px; border-radius:6px; border:1px dashed #0f3d1e; margin:10px 0;">
+          <span style="font-size:12px; color:#555;">Pay to Slice UPI ID:</span><br>
+          <strong id="merchant-upi-id" style="font-size:14px; color:#0f3d1e;">s1026906652084422@slc</strong>
+          <button type="button" onclick="copyUpiId()" style="margin-left:8px; padding:3px 8px; cursor:pointer; font-size:12px;">Copy</button>
+        </div>
+
+        <a id="upi-deep-link" href="#" style="display:inline-block; background:#0f3d1e; color:#fff; padding:8px 12px; border-radius:6px; text-decoration:none; font-size:13px; margin-bottom:10px;">
+          Open UPI App (GPay / PhonePe / Paytm)
+        </a>
+
+        <hr style="border:none; border-top:1px solid #ccc; margin:10px 0;">
+
+        <label for="utr-input" style="display:block; font-weight:bold; font-size:13px; margin-bottom:6px;">
+          Enter 12-digit UTR / Ref No. after paying:
+        </label>
+        <input id="utr-input" type="text" placeholder="e.g. 436123456789" maxlength="22" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #aaa; border-radius:6px;">
+        <button type="button" id="submit-utr-btn" onclick="handleUtrSubmit()" style="width:100%; padding:8px 12px; background:#0f3d1e; color:#fff; border:none; border-radius:6px; cursor:pointer; margin-top:8px; font-weight:bold;">
+          Submit UTR for Verification
+        </button>
+        <p id="utr-status-msg" style="margin:8px 0 0 0; font-size:13px;"></p>
+      </div>
+
+      <img src="delivery-truck.png" alt="Fast Delivery Truck" class="track-truck-img" />
+    </div>
+    <div class="promo-card">
+      <img src="promo-cup.jpg" alt="Good Tea Good Mood" />
+      <div class="promo-cta">
+        <a href="#products">Shop Now →</a>
+      </div>
+    </div>
+  </aside>
           <img src="delivery-truck.png" alt="Fast Delivery Truck" class="track-truck-img" />
         </div>
         <div class="promo-card">
@@ -928,5 +966,100 @@
     renderOrders();
     updateCartUI();
   </script>
+<script>
+  const SUPABASE_URL = 'https://uqfkpcgbmhnbprnnncep.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_30QtILbD-3RwFDVImJ32WQ_4OJoW2wp';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const MERCHANT_UPI = 's1026906652084422@slc';
+  const MERCHANT_NAME = 'LUITPAR Enterprises';
+  let activeOrderId = null;
+
+  function copyUpiId() {
+    navigator.clipboard.writeText(MERCHANT_UPI);
+    alert('UPI ID copied: ' + MERCHANT_UPI);
+  }
+
+  async function placeRealOrder({ customerName, phone, address, productName, quantity, totalAmount, paymentMethod = 'UPI' }) {
+    const orderId = 'ORD' + Math.floor(1000 + Math.random() * 9000);
+    const today = new Date().toISOString().split('T')[0];
+
+    const { data, error } = await supabaseClient
+      .from('customer_orders')
+      .insert([{
+        order_id: orderId,
+        order_ref: orderId,
+        order_date: today,
+        customer_name: customerName,
+        phone: phone,
+        address: address,
+        channel: 'Website',
+        product_name: productName,
+        quantity: quantity,
+        total_amount: totalAmount,
+        order_status: 'Pending',
+        status: 'Pending',
+        payment_status: 'Pending',
+        payment_method: paymentMethod
+      }])
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Order insert error:', error.message);
+      alert('Could not place order: ' + error.message);
+      return null;
+    }
+    return data;
+  }
+
+  async function handleCheckout({ customerName, phone, address, productName, quantity, totalAmount }) {
+    const order = await placeRealOrder({
+      customerName, phone, address, productName, quantity, totalAmount, paymentMethod: 'UPI'
+    });
+    if (!order) return;
+
+    activeOrderId = order.order_id;
+    document.getElementById('pay-order-id').textContent = order.order_id;
+    document.getElementById('pay-amount').textContent = totalAmount;
+
+    const upiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${encodeURIComponent(totalAmount)}&cu=INR&tn=${encodeURIComponent('Order ' + order.order_id)}`;
+    document.getElementById('upi-deep-link').href = upiUrl;
+
+    document.getElementById('upi-payment-box').style.display = 'block';
+    document.getElementById('upi-payment-box').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  async function submitUTR(orderId, utrNumber) {
+    const { data, error } = await supabaseClient
+      .from('customer_orders')
+      .update({
+        utr_number: utrNumber.trim(),
+        payment_status: 'Verification Pending',
+        paid_at: new Date().toISOString()
+      })
+      .eq('order_id', orderId)
+      .select();
+
+    if (error) {
+      console.error('UTR update error:', error.message);
+      alert('Could not save UTR: ' + error.message);
+      return null;
+    }
+    return data;
+  }
+
+  async function handleUtrSubmit() {
+    const utr = document.getElementById('utr-input').value.trim();
+    const statusMsg = document.getElementById('utr-status-msg');
+    const orderIdToUpdate = activeOrderId || document.getElementById('pay-order-id').textContent.trim();
+
+    if (!orderIdToUpdate) {
+      statusMsg.style.color = '#b91c1c';
+      statusMsg.textContent = 'No Order ID found. Please place an order first.';
+      return;
+    }
+    if (utr.
+
 </body>
 </html>
