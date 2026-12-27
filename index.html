@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luitpar Premium Tea</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-dark: #143d22;
+      --green-mid: #1e5631;
+      --green-leaf: #52a43c;
+      --green-soft: #eef5ea;
+      --gold: #f5b935;
+      --bg: #f6f8f4;
+      --white: #ffffff;
+      --text: #1b2e20;
+      --muted: #5c6e60;
+      --border: #dce5d8;
+      --shadow: 0 4px 14px rgba(20, 61, 34, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 0;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Top Announcement Bar */
+    .topbar {
+      background: var(--green-dark);
+      color: #fff;
+      font-size: 13px;
+      padding: 8px 20px;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 18px; }
+    .topbar-right span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Main Header */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-text strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      line-height: 1;
+      color: var(--green-dark);
+    }
+    .logo-text small {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-mid);
+      font-style: italic;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links a.active {
+      background: var(--green-dark);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .nav-links a:hover:not(.active) { color: var(--green-leaf); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: #f1f5ef;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      width: 210px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      width: 100%;
+      margin-left: 6px;
+    }
+    .cart-btn {
+      position: relative;
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--green-dark);
+    }
+    .cart-badge {
+      position: absolute;
+      top: -6px;
+      right: -8px;
+      background: #d92d20;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+    .menu-toggle { display: none; background: none; border: none; font-size: 24px; color: var(--green-dark); }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+    }
+
+    /* Hero Section */
+    .hero-wrap {
+      display: grid;
+      grid-template-columns: 1fr 230px;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .hero-banner {
+      background: linear-gradient(90deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.45) 55%, rgba(0,0,0,0) 100%),
+                  url('hero-bg.jpg') center/cover no-repeat;
+      border-radius: var(--radius);
+      padding: 36px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 230px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-copy { max-width: 480px; z-index: 2; }
+    .hero-copy h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 46px;
+      line-height: 1.05;
+      color: var(--green-dark);
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+    .hero-copy .tagline {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--green-dark);
+      margin-bottom: 10px;
+    }
+    .hero-copy .sub-pill {
+      display: inline-block;
+      background: var(--green-dark);
+      color: #e8f5e1;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 20px;
+      padding: 4px 18px;
+      border-radius: 999px;
+    }
+    .account-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .account-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .account-head strong { display: block; font-size: 14px; }
+    .account-head small { font-size: 12px; color: var(--muted); }
+    .account-menu { list-style: none; margin-top: 10px; display: grid; gap: 8px; font-size: 13px; }
+    .account-menu a { display: flex; align-items: center; gap: 8px; color: var(--text); padding: 4px 2px; }
+    .account-menu a:hover { color: var(--green-leaf); }
+
+    /* Mobile Quick Icon Row */
+    .mobile-quick-nav {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .quick-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .quick-item span { display: block; font-size: 20px; margin-bottom: 4px; }
+
+    /* Main 3-Column Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 210px 1fr 230px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Sidebar Categories */
+    .sidebar-card {
+      background: var(--green-dark);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .sidebar-card h3 {
+      font-size: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-list { list-style: none; display: grid; gap: 6px; }
+    .cat-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #e6f2e2;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-btn.active, .cat-btn:hover {
+      background: var(--white);
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+    .trust-box {
+      background: var(--green-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 14px;
+      display: grid;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-dark);
+    }
+    .trust-item { display: flex; align-items: center; gap: 10px; }
+
+    /* Products Section */
+    .section-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      font-size: 18px;
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .view-all { font-size: 13px; font-weight: 600; color: #1d4ed8; }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .product-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .product-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .product-img {
+      height: 125px;
+      border-radius: 8px;
+      background: #f9fbf7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .product-img img {
+      max-height: 115px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    .product-title { font-size: 13px; font-weight: 600; min-height: 36px; line-height: 1.3; }
+    .product-price { font-size: 16px; font-weight: 700; color: var(--green-dark); margin: 4px 0 2px; }
+    .product-rating { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .product-rating span { color: #eab308; }
+    .btn-outline {
+      width: 100%;
+      padding: 6px;
+      border: 1.5px solid var(--green-dark);
+      background: #fff;
+      color: var(--green-dark);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .btn-solid {
+      width: 100%;
+      padding: 7px;
+      border: none;
+      background: var(--green-dark);
+      color: #fff;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-outline:hover { background: var(--green-soft); }
+    .btn-solid:hover { background: var(--green-mid); }
+
+    /* Right Track & Promo Column */
+    .track-card {
+      background: var(--green-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .track-card h3 { font-size: 14px; margin-bottom: 10px; color: var(--green-dark); }
+    .track-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .track-truck-img {
+      width: 100%;
+      max-height: 90px;
+      object-fit: contain;
+      margin-top: 10px;
+      display: block;
+    }
+    .promo-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      position: relative;
+      background: #fff3c4;
+    }
+    .promo-card img {
+      width: 100%;
+      display: block;
+    }
+    .promo-cta {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      text-align: center;
+    }
+    .promo-cta a {
+      display: inline-block;
+      background: var(--green-dark);
+      color: #fff;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+
+    /* Bottom Order History & Stepper Row */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-delivered { background: #dcfce7; color: #166534; }
+    .status-processing { background: #fef3c7; color: #92400e; }
+    .status-shipped { background: #dbeafe; color: #1e40af; }
+
+    /* Tracker Stepper */
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin: 22px 0 18px;
+    }
+    .stepper::before {
+      content: "";
+      position: absolute;
+      top: 13px;
+      left: 24px;
+      right: 24px;
+      height: 3px;
+      background: #dce5d8;
+      z-index: 0;
+    }
+    .step {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      font-size: 11px;
+      width: 25%;
+    }
+    .step-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #6b7280;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .step.done .step-circle { background: var(--green-mid); color: #fff; }
+    .track-note {
+      background: var(--green-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--green-dark);
+      font-weight: 500;
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      padding: 8px 6px;
+      z-index: 60;
+      justify-content: space-around;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .mobile-bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); }
+    .mobile-bottom-nav a.active { color: var(--green-dark); font-weight: 700; }
+
+    /* Cart Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 80;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -360px;
+      width: 340px;
+      max-width: 92vw;
+      height: 100vh;
+      background: #fff;
+      z-index: 90;
+      transition: right 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+    }
+    .drawer.open { right: 0; }
+    .drawer-items { flex: 1; overflow-y: auto; margin: 14px 0; display: grid; gap: 10px; align-content: start; }
+    .cart-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .hero-wrap { grid-template-columns: 1fr; }
+      .account-card { display: none; }
+      .main-grid { grid-template-columns: 1fr; }
+      .sidebar-wrap { display: none; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .nav-links, .search-box { display: none; }
+      .menu-toggle { display: block; }
+    }
+    @media (max-width: 640px) {
+      body { padding-bottom: 68px; }
+      .topbar { font-size: 11px; padding: 6px 12px; }
+      .topbar-right { display: none; }
+      .hero-banner { padding: 24px 18px; min-height: 165px; }
+      .hero-copy h1 { font-size: 30px; }
+      .hero-copy .tagline { font-size: 14px; }
+      .hero-copy .sub-pill { font-size: 14px; }
+      .mobile-quick-nav { display: grid; }
+      .mobile-bottom-nav { display: flex; }
+      .promo-card { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>Free Delivery on orders above ₹499</div>
+      <div class="topbar-right">
+        <span>👤 Welcome, Shoriful Islam</span>
+        <span>↪ Logout</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <button class="menu-toggle" aria-label="Menu">☰</button>
+      <a href="#home" class="logo">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+          <path d="M32 54C32 54 12 40 12 22C24 22 32 32 32 32C32 32 40 22 52 22C52 40 32 54 32 54Z" fill="#52a43c"/>
+          <path d="M32 42C32 42 22 24 32 8C42 24 32 42 32 42Z" fill="#1e5631"/>
+        </svg>
+        <div class="logo-text">
+          <strong>Luitpar</strong>
+          <small>Premium Tea</small>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#home" class="active">Home</a>
+        <a href="#products">Shop</a>
+        <a href="#orders">My Orders</a>
+        <a href="#track">Track Order</a>
+        <a href="#orders">My Account</a>
+        <a href="#track">Support</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="searchInput" placeholder="Search tea..." />
+        </div>
+        <button class="cart-btn" id="openCartBtn" aria-label="Open Cart">
+          🛒
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="home">
+    <!-- Hero + My Account -->
+    <section class="hero-wrap">
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <h1>Luitpar<br/>Premium Tea</h1>
+          <div class="tagline">Pure • Fresh • Healthy</div>
+          <div class="sub-pill">Taste the Tradition...</div>
+        </div>
+      </div>
+
+      <aside class="account-card">
+        <div class="account-head">
+          <div class="avatar">SI</div>
+          <div>
+            <strong>My Account</strong>
+            <small>Shoriful Islam</small>
+          </div>
+        </div>
+        <ul class="account-menu">
+          <li><a href="#orders">📦 My Orders</a></li>
+          <li><a href="#orders">📍 My Addresses</a></li>
+          <li><a href="#products">♡ Wishlist</a></li>
+          <li><a href="#home">↪ Logout</a></li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- Mobile Quick Icon Bar -->
+    <div class="mobile-quick-nav">
+      <a href="#products" class="quick-item"><span>🛍️</span>Shop</a>
+      <a href="#orders" class="quick-item"><span>📦</span>My Orders</a>
+      <a href="#track" class="quick-item"><span>📍</span>Track Order</a>
+      <a href="#orders" class="quick-item"><span>👤</span>My Account</a>
+    </div>
+
+    <!-- Main 3-Column Store Area -->
+    <section class="main-grid" id="products">
+      <!-- Left Categories -->
+      <div class="sidebar-wrap">
+        <div class="sidebar-card">
+          <h3>🍃 Shop by Category</h3>
+          <ul class="cat-list">
+            <li><button class="cat-btn active" data-cat="All">All Products</button></li>
+            <li><button class="cat-btn" data-cat="CTC Tea">CTC Tea</button></li>
+            <li><button class="cat-btn" data-cat="Green Tea">Green Tea</button></li>
+            <li><button class="cat-btn" data-cat="Masala Tea">Masala Tea</button></li>
+            <li><button class="cat-btn" data-cat="Premium Blend">Premium Blend</button></li>
+          </ul>
+        </div>
+        <div class="trust-box">
+          <div class="trust-item">🍃 100% Pure Assam Tea</div>
+          <div class="trust-item">🛡️ Quality Guaranteed</div>
+          <div class="trust-item">🚚 Fast Delivery</div>
+        </div>
+      </div>
+
+      <!-- Center Products -->
+      <div class="section-card">
+        <div class="section-head">
+          <h2>🍃 Our Products</h2>
+          <a href="#products" class="view-all" id="resetFilter">View All →</a>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+
+      <!-- Right Track & Promo -->
+      <aside id="track">
+        <div class="track-card">
+          <h3>📍 Track Your Order</h3>
+          <input type="text" class="track-input" id="orderRefInput" placeholder="Enter Order No. (e.g. ORD7845)" />
+          <button class="btn-solid" id="trackBtn">Track Order →</button>
+          <img src="delivery-truck.png" alt="Fast Delivery Truck" class="track-truck-img" />
+        </div>
+        <div class="promo-card">
+          <img src="promo-cup.jpg" alt="Good Tea Good Mood" />
+          <div class="promo-cta">
+            <a href="#products">Shop Now →</a>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Bottom Order History & Stepper -->
+    <section class="bottom-grid" id="orders">
+      <div class="section-card">
+        <div class="section-head">
+          <h2>🕒 Your Order History</h2>
+          <a href="#orders" class="view-all">View All →</a>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Order No.</th>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="orderTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <h2>📍 Track Your Order</h2>
+          <span style="font-size:12px;color:var(--muted);" id="trackedIdLabel">ORD7845</span>
+        </div>
+        <div class="stepper" id="stepper">
+          <div class="step done"><div class="step-circle">✓</div><div>Order Placed</div><small>Dec 26</small></div>
+          <div class="step done"><div class="step-circle">✓</div><div>Packed</div><small>Dec 26</small></div>
+          <div class="step done"><div class="step-circle">✓</div><div>Shipped</div><small>Dec 27</small></div>
+          <div class="step"><div class="step-circle">✓</div><div>Delivered</div><small>Pending</small></div>
+        </div>
+        <div class="track-note" id="trackNote">
+          🚚 Your order (ORD7845) is on the way! Expected delivery: Dec 30, 2026
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav">
+    <a href="#home" class="active"><span>🏠</span>Home</a>
+    <a href="#orders"><span>📦</span>Orders</a>
+    <a href="#track"><span>📍</span>Track</a>
+    <a href="#orders"><span>👤</span>Account</a>
+    <a href="#products"><span>⋯</span>More</a>
+  </nav>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="drawer" id="cartDrawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3>Your Cart</h3>
+      <button id="closeCartBtn" style="border:none;background:none;font-size:20px;">✕</button>
+    </div>
+    <div class="drawer-items" id="cartItems"></div>
+    <div style="border-top:1px solid var(--border);padding-top:12px;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px;">
+        <span>Total</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <button class="btn-solid" style="padding:10px;font-size:14px;" onclick="alert('Proceed to UPI / Checkout!')">Checkout</button>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Luitpar Premium Tea (100g)", category: "CTC Tea", price: 99, rating: "4.8 (1.2k)" },
+      { id: 2, name: "Luitpar Premium Tea (250g)", category: "CTC Tea", price: 199, rating: "4.8 (1.2k)" },
+      { id: 3, name: "Luitpar Premium Tea (500g)", category: "Premium Blend", price: 349, rating: "4.8 (1.2k)" },
+      { id: 4, name: "Luitpar Premium Tea (1kg)", category: "Premium Blend", price: 599, rating: "4.8 (1.2k)" },
+      { id: 5, name: "Assam Green Tea (100g)", category: "Green Tea", price: 149, rating: "4.7 (420)" },
+      { id: 6, name: "Luitpar Masala Tea (250g)", category: "Masala Tea", price: 229, rating: "4.9 (680)" }
+    ];
+
+    const orders = [
+      { id: "ORD7845", date: "Dec 26, 2026", total: 499, status: "Delivered", step: 4, note: "Delivered on Dec 30, 2026." },
+      { id: "ORD7844", date: "Dec 20, 2026", total: 799, status: "Processing", step: 2, note: "Your order (ORD7844) is packed and waiting for dispatch." },
+      { id: "ORD7843", date: "Dec 18, 2026", total: 349, status: "Shipped", step: 3, note: "Your order (ORD7843) is on the way! Expected delivery: Dec 30, 2026" }
+    ];
+
+    let cart = [];
+    let activeCat = "All";
+
+    const productGrid = document.getElementById("productGrid");
+    const searchInput = document.getElementById("searchInput");
+
+    function renderProducts() {
+      const q = searchInput.value.toLowerCase();
+      const filtered = products.filter(p =>
+        (activeCat === "All" || p.category === activeCat) &&
+        p.name.toLowerCase().includes(q)
+      ).slice(0, 4);
+
+      productGrid.innerHTML = filtered.map(p => `
+        <div class="product-card">
+          <div class="product-img">
+            <img src="pouch.png" alt="${p.name}" />
+          </div>
+          <div class="product-title">${p.name}</div>
+          <div class="product-price">₹${p.price}</div>
+          <div class="product-rating"><span>★★★★★</span> ${p.rating}</div>
+          <button class="btn-outline" onclick="addToCart(${p.id})">🛒 Add to Cart</button>
+          <button class="btn-solid" onclick="buyNow(${p.id})">⚡ Buy Now</button>
+        </div>
+      `).join("") || `<p style="grid-column:1/-1;color:var(--muted);">No products found.</p>`;
+    }
+
+    function renderOrders() {
+      document.getElementById("orderTableBody").innerHTML = orders.map(o => {
+        const cls = o.status === "Delivered" ? "status-delivered" : o.status === "Processing" ? "status-processing" : "status-shipped";
+        return `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>${o.date}</td>
+            <td>₹${o.total}</td>
+            <td><span class="status-pill ${cls}">${o.status}</span></td>
+            <td><a href="#track" class="view-all" onclick="trackOrder('${o.id}')">View Details</a></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function trackOrder(id) {
+      const found = orders.find(o => o.id.toLowerCase() === id.trim().toLowerCase());
+      if (!found) {
+        document.getElementById("trackedIdLabel").textContent = id;
+        document.getElementById("trackNote").textContent = "Order not found. Try ORD7845, ORD7844, or ORD7843.";
+        return;
+      }
+      document.getElementById("trackedIdLabel").textContent = found.id;
+      document.getElementById("trackNote").textContent = "🚚 " + found.note;
+      const steps = document.querySelectorAll("#stepper .step");
+      steps.forEach((el, i) => el.classList.toggle("done", i < found.step));
+    }
+
+    function addToCart(id) {
+      const item = products.find(p => p.id === id);
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty++;
+      else cart.push({ ...item, qty: 1 });
+      updateCartUI();
+    }
+
+    function buyNow(id) {
+      addToCart(id);
+      openCart();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(c => c.id !== id);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((s, c) => s + c.qty, 0);
+      const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = "₹" + total;
+      document.getElementById("cartItems").innerHTML = cart.length
+        ? cart.map(c => `
+            <div class="cart-row">
+              <div><strong>${c.name}</strong><br/><small>₹${c.price} × ${c.qty}</small></div>
+              <button onclick="removeFromCart(${c.id})" style="border:none;background:none;color:#d92d20;font-weight:700;">✕</button>
+            </div>
+          `).join("")
+        : `<p style="color:var(--muted);font-size:13px;">Your cart is empty.</p>`;
+    }
+
+    const drawer = document.getElementById("cartDrawer");
+    const backdrop = document.getElementById("drawerBackdrop");
+    function openCart() { drawer.classList.add("open"); backdrop.style.display = "block"; }
+    function closeCart() { drawer.classList.remove("open"); backdrop.style.display = "none"; }
+
+    document.getElementById("openCartBtn").onclick = openCart;
+    document.getElementById("closeCartBtn").onclick = closeCart;
+    backdrop.onclick = closeCart;
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        renderProducts();
+      };
+    });
+
+    document.getElementById("resetFilter").onclick = (e) => {
+      e.preventDefault();
+      activeCat = "All";
+      searchInput.value = "";
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === "All"));
+      renderProducts();
+    };
+
+    searchInput.addEventListener("input", renderProducts);
+    document.getElementById("trackBtn").onclick = () => {
+      trackOrder(document.getElementById("orderRefInput").value || "ORD7845");
+    };
+
+    renderProducts();
+    renderOrders();
+    updateCartUI();
+  </script>
+</body>
+</html>
