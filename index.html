@@ -1216,7 +1216,149 @@ async function handleCheckout({ customerName, phone, address, productName, quant
       statusMsg.textContent = 'No Order ID found. Please place an order first.';
       return;
     }
-    if (utr.
+    if (utr.length < 12) {
+    statusMsg.style.color = '#b91c1c';
+    statusMsg.textContent = 'Please enter a valid 12-digit UTR number.';
+    return;
+  }
 
+  statusMsg.style.color = '#555';
+  statusMsg.textContent = 'Submitting UTR...';
+
+  const result = await submitUTR(orderIdToUpdate, utr);
+  if (result) {
+    statusMsg.style.color = '#15803d';
+    statusMsg.textContent = 'UTR submitted! Payment verification is pending.';
+    document.getElementById('utr-input').value = '';
+  }
+}
+
+// ==========================================
+// PRODUCT-WISE GST & CHECKOUT
+// ==========================================
+const SELLER_STATE = 'Assam';
+const GST_RATE = 0.05;
+
+function updateCartGstBreakdown() {
+  const stateEl = document.getElementById('cust-state');
+  const deliveryState = stateEl ? stateEl.value : SELLER_STATE;
+  const isIntraState = (deliveryState === SELLER_STATE);
+
+  const listEl = document.getElementById('product-gst-list');
+  let subtotal = 0;
+  let totalGst = 0;
+  let rowsHtml = '';
+  let orderSummaryParts = [];
+
+  if (typeof cart !== 'undefined' && Array.isArray(cart) && cart.length > 0) {
+    cart.forEach(item => {
+      const qty = Number(item.qty || item.quantity || 1);
+      const price = Number(item.price || 0);
+      const lineTotal = +(qty * price).toFixed(2);
+      const lineGst = +(lineTotal * GST_RATE).toFixed(2);
+
+      subtotal += lineTotal;
+      totalGst += lineGst;
+
+      const gstLabel = isIntraState
+        ? `CGST ₹${(lineGst / 2).toFixed(2)} + SGST ₹${(lineGst / 2).toFixed(2)}`
+        : `IGST ₹${lineGst.toFixed(2)}`;
+
+      rowsHtml += `
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#444; margin-bottom:2px;">
+          <span>${item.name} (${qty} × ₹${price})</span>
+          <span>₹${lineTotal.toFixed(2)}</span>
+        </div>
+        <div style="font-size:11px; color:#777; text-align:right; margin-bottom:4px;">
+          + ${gstLabel}
+        </div>
+      `;
+
+      orderSummaryParts.push(`${item.name} (${qty}x₹${price}=${lineTotal}, ${gstLabel})`);
+    });
+  } else {
+    const totalEl = document.getElementById('cartTotal');
+    subtotal = Number((totalEl ? totalEl.textContent : '0').replace(/[^\d.]/g, '')) || 0;
+    totalGst = +(subtotal * GST_RATE).toFixed(2);
+  }
+
+  subtotal = +subtotal.toFixed(2);
+  totalGst = +totalGst.toFixed(2);
+  const grandTotal = +(subtotal + totalGst).toFixed(2);
+
+  if (listEl) listEl.innerHTML = rowsHtml;
+
+  const subtotalEl = document.getElementById('cartSubtotal');
+  if (subtotalEl) subtotalEl.textContent = '₹' + subtotal.toFixed(2);
+
+  const cgstRow = document.getElementById('gst-cgst-row');
+  const sgstRow = document.getElementById('gst-sgst-row');
+  const igstRow = document.getElementById('gst-igst-row');
+
+  if (isIntraState) {
+    const halfGst = +(totalGst / 2).toFixed(2);
+    if (cgstRow) cgstRow.style.display = 'flex';
+    if (sgstRow) sgstRow.style.display = 'flex';
+    if (igstRow) igstRow.style.display = 'none';
+    const cgstEl = document.getElementById('cartCgst');
+    const sgstEl = document.getElementById('cartSgst');
+    if (cgstEl) cgstEl.textContent = '₹' + halfGst.toFixed(2);
+    if (sgstEl) sgstEl.textContent = '₹' + halfGst.toFixed(2);
+  } else {
+    if (cgstRow) cgstRow.style.display = 'none';
+    if (sgstRow) sgstRow.style.display = 'none';
+    if (igstRow) igstRow.style.display = 'flex';
+    const igstEl = document.getElementById('cartIgst');
+    if (igstEl) igstEl.textContent = '₹' + totalGst.toFixed(2);
+  }
+
+  return { subtotal, gstAmount: totalGst, grandTotal, isIntraState, orderSummaryParts };
+}
+
+async function submitCartOrder() {
+  const customerName = document.getElementById('cust-name').value.trim();
+  const phone = document.getElementById('cust-phone').value.trim();
+  const address = document.getElementById('cust-address').value.trim();
+
+  if (!customerName || !phone || !address) {
+    alert('Please fill in your Name, Phone Number, and Delivery Address.');
+    return;
+  }
+
+  const { subtotal, gstAmount, grandTotal, isIntraState, orderSummaryParts } = updateCartGstBreakdown();
+  if (subtotal <= 0) {
+    alert('Your cart is empty.');
+    return;
+  }
+
+  const closeBtn = document.getElementById('closeCartBtn');
+  if (closeBtn) closeBtn.click();
+
+  const taxType = isIntraState ? 'CGST 2.5% + SGST 2.5%' : 'IGST 5%';
+  const productSummary = orderSummaryParts.length > 0
+    ? `${orderSummaryParts.join(' | ')} [${taxType}, Dispatch: Goalpara, Assam]`
+    : `Luitpar Premium Tea Order (Subtotal ₹${subtotal}, ${taxType}: ₹${gstAmount}, Dispatch: Goalpara, Assam)`;
+
+  await handleCheckout({
+    customerName,
+    phone,
+    address,
+    productName: productSummary,
+    quantity: 1,
+    totalAmount: grandTotal
+  });
+}
+
+const stateDropdown = document.getElementById('cust-state');
+if (stateDropdown) {
+  stateDropdown.addEventListener('change', updateCartGstBreakdown);
+}
+const cartTotalObserver = new MutationObserver(() => updateCartGstBreakdown());
+const cartTotalNode = document.getElementById('cartTotal');
+if (cartTotalNode) {
+  cartTotalObserver.observe(cartTotalNode, { childList: true, characterData: true, subtree: true });
+}
+updateCartGstBreakdown();
+</script>
 </body>
 </html>
