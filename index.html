@@ -1470,7 +1470,22 @@ supabaseClient.auth.onAuthStateChange((event) => {
     hideAllAuthBoxes();
     document.getElementById('reset-pass-box').style.display = 'block';
   }
-});    
+});  
+// Highlight the clicked nav link & smooth scroll to its section
+document.querySelectorAll('.nav-links a').forEach(link => {
+  link.addEventListener('click', (e) => {
+    const targetId = link.getAttribute('href');
+    if (targetId && targetId.startsWith('#')) {
+      e.preventDefault();
+      document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+      link.classList.add('active');
+      const target = document.querySelector(targetId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  });
+});  
   </script>
 
   <div id="auth-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#0f2e1f; z-index:99999; align-items:center; justify-content:center; flex-direction:column;">
