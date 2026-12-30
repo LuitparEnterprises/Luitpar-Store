@@ -28,6 +28,9 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    section, aside, main, #home, #products, #orders, #track, #account { scroll-margin-top: 90px; }
+
     body {
       font-family: 'Poppins', sans-serif;
       background: var(--bg);
@@ -626,7 +629,7 @@
         <a href="#products">Shop</a>
         <a href="#orders">My Orders</a>
         <a href="#track">Track Order</a>
-        <a href="#orders">My Account</a>
+        <a href="#account">My Account</a>
         <a href="#track">Support</a>
       </nav>
 
@@ -654,7 +657,7 @@
         </div>
       </div>
 
-      <aside class="account-card">
+      <aside class="account-card" id="account">
         <div class="account-head">
           <div class="avatar"><span class="dynamic-user-initials">GU</span></div>
           <div>
@@ -675,7 +678,7 @@
       <a href="#products" class="quick-item"><span>🛍️</span>Shop</a>
       <a href="#orders" class="quick-item"><span>📦</span>My Orders</a>
       <a href="#track" class="quick-item"><span>📍</span>Track Order</a>
-      <a href="#orders" class="quick-item"><span>👤</span>My Account</a>
+      <a href="#account" class="quick-item"><span>👤</span>My Account</a>
     </div>
 
     <!-- Main 3-Column Store Area -->
@@ -712,7 +715,7 @@
       <aside id="track">
         <div class="track-card">
           <h3>Track Your Order</h3>
-          <input type="text" class="track-input" id="orderRefInput" placeholder="Enter Order No. (e.g. ORD7845)" />
+          <input type="text" class="track-input" id="orderRefInput" placeholder="Enter Order No. (e.g. ORD1234)" />
           <button class="btn-solid" id="trackBtn">Track Order →</button>
 
           <div id="upi-payment-box" style="display:none; border:1px solid #0f3d1e; border-radius:10px; padding:14px; margin-top:14px; background:#f4f9f5; text-align:left;">
@@ -758,7 +761,7 @@
       <div class="section-card">
         <div class="section-head">
           <h2>🕒 Your Order History</h2>
-          <a href="#orders" class="view-all">View All →</a>
+          <a href="#orders" class="view-all" onclick="loadLiveOrders()">Refresh →</a>
         </div>
         <table>
           <thead>
@@ -777,16 +780,16 @@
       <div class="section-card">
         <div class="section-head">
           <h2>📍 Track Your Order</h2>
-          <span style="font-size:12px;color:var(--muted);" id="trackedIdLabel">ORD7845</span>
+          <span style="font-size:12px;color:var(--muted);" id="trackedIdLabel">-</span>
         </div>
         <div class="stepper" id="stepper">
-          <div class="step done"><div class="step-circle">✓</div><div>Order Placed</div><small>Dec 26</small></div>
-          <div class="step done"><div class="step-circle">✓</div><div>Packed</div><small>Dec 26</small></div>
-          <div class="step done"><div class="step-circle">✓</div><div>Shipped</div><small>Dec 27</small></div>
-          <div class="step"><div class="step-circle">✓</div><div>Delivered</div><small>Pending</small></div>
+          <div class="step"><div class="step-circle">✓</div><div>Order Placed</div><small>Step 1</small></div>
+          <div class="step"><div class="step-circle">✓</div><div>Packed</div><small>Step 2</small></div>
+          <div class="step"><div class="step-circle">✓</div><div>Shipped</div><small>Step 3</small></div>
+          <div class="step"><div class="step-circle">✓</div><div>Delivered</div><small>Step 4</small></div>
         </div>
         <div class="track-note" id="trackNote">
-          🚚 Your order (ORD7845) is on the way! Expected delivery: Dec 30, 2026
+          Enter an Order No. above or click "View Details" from your Order History to track live status.
         </div>
       </div>
     </section>
@@ -797,7 +800,7 @@
     <a href="#home" class="active"><span>🏠</span>Home</a>
     <a href="#orders"><span>📦</span>Orders</a>
     <a href="#track"><span>📍</span>Track</a>
-    <a href="#orders"><span>👤</span>Account</a>
+    <a href="#account"><span>👤</span>Account</a>
     <a href="#products"><span>⋯</span>More</a>
   </nav>
 
@@ -859,12 +862,6 @@
       { id: 6, name: "Luitpar Masala Tea (250g)", category: "Masala Tea", price: 229, rating: "4.9 (680)" }
     ];
 
-    const orders = [
-      { id: "ORD7845", date: "Dec 26, 2026", total: 499, status: "Delivered", step: 4, note: "Delivered on Dec 30, 2026." },
-      { id: "ORD7844", date: "Dec 20, 2026", total: 799, status: "Processing", step: 2, note: "Your order (ORD7844) is packed and waiting for dispatch." },
-      { id: "ORD7843", date: "Dec 18, 2026", total: 349, status: "Shipped", step: 3, note: "Your order (ORD7843) is on the way! Expected delivery: Dec 30, 2026" }
-    ];
-
     let cart = [];
     let activeCat = "All";
 
@@ -890,34 +887,6 @@
           <button class="btn-solid" onclick="buyNow(${p.id})">⚡ Buy Now</button>
         </div>
       `).join("") || `<p style="grid-column:1/-1;color:var(--muted);">No products found.</p>`;
-    }
-
-    function renderOrders() {
-      document.getElementById("orderTableBody").innerHTML = orders.map(o => {
-        const cls = o.status === "Delivered" ? "status-delivered" : o.status === "Processing" ? "status-processing" : "status-shipped";
-        return `
-          <tr>
-            <td><strong>${o.id}</strong></td>
-            <td>${o.date}</td>
-            <td>₹${o.total}</td>
-            <td><span class="status-pill ${cls}">${o.status}</span></td>
-            <td><a href="#track" class="view-all" onclick="trackOrder('${o.id}')">View Details</a></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function trackOrder(id) {
-      const found = orders.find(o => o.id.toLowerCase() === id.trim().toLowerCase());
-      if (!found) {
-        document.getElementById("trackedIdLabel").textContent = id;
-        document.getElementById("trackNote").textContent = "Order not found. Try ORD7845, ORD7844, or ORD7843.";
-        return;
-      }
-      document.getElementById("trackedIdLabel").textContent = found.id;
-      document.getElementById("trackNote").textContent = "🚚 " + found.note;
-      const steps = document.querySelectorAll("#stepper .step");
-      steps.forEach((el, i) => el.classList.toggle("done", i < found.step));
     }
 
     function addToCart(id) {
@@ -980,12 +949,8 @@
     };
 
     searchInput.addEventListener("input", renderProducts);
-    document.getElementById("trackBtn").onclick = () => {
-      trackOrder(document.getElementById("orderRefInput").value || "ORD7845");
-    };
 
     renderProducts();
-    renderOrders();
     updateCartUI();
   </script>
 
@@ -1037,7 +1002,7 @@
     }
 
     const SELLER_STATE = 'Assam';
-    const GST_RATE = 0.05; // 5% GST (2.5% CGST + 2.5% SGST in Assam, or 5% IGST outside Assam)
+    const GST_RATE = 0.05;
 
     function updateCartGstBreakdown() {
       const stateEl = document.getElementById('cust-state');
@@ -1149,7 +1114,6 @@
       });
     }
 
-    // Keep GST updated live when switching state or adding/removing items
     const stateDropdown = document.getElementById('cust-state');
     if (stateDropdown) {
       stateDropdown.addEventListener('change', updateCartGstBreakdown);
@@ -1183,6 +1147,7 @@
 
       document.getElementById('upi-payment-box').style.display = 'block';
       document.getElementById('upi-payment-box').scrollIntoView({ behavior: 'smooth' });
+      loadLiveOrders();
     }
 
     async function submitUTR(orderId, utrNumber) {
@@ -1228,8 +1193,129 @@
         statusMsg.style.color = '#15803d';
         statusMsg.textContent = 'UTR submitted! Payment verification is pending.';
         document.getElementById('utr-input').value = '';
+        loadLiveOrders();
       }
     }
+
+    // ==========================================
+    // LIVE SUPABASE ORDER HISTORY & TRACKING
+    // ==========================================
+
+    function getStatusClass(status) {
+      const s = (status || '').toLowerCase();
+      if (s === 'delivered') return 'status-delivered';
+      if (s === 'shipped' || s === 'dispatched') return 'status-shipped';
+      return 'status-processing';
+    }
+
+    function getStatusStep(status) {
+      const s = (status || '').toLowerCase();
+      if (s === 'delivered') return 4;
+      if (s === 'shipped' || s === 'dispatched') return 3;
+      if (s === 'packed' || s === 'processing') return 2;
+      return 1;
+    }
+
+    async function loadLiveOrders() {
+      const tbody = document.getElementById('orderTableBody');
+      if (!tbody) return;
+
+      const saved = localStorage.getItem('luitpar_user');
+      if (!saved) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#666;">Please <a href="javascript:void(0)" onclick="showLoginBox()" style="color:#14452f;font-weight:bold;text-decoration:underline;">Login</a> to view your order history.</td></tr>`;
+        return;
+      }
+
+      let userPhone = '';
+      try {
+        const user = JSON.parse(saved);
+        userPhone = (user.phone || '').replace(/\D/g, '');
+      } catch (e) {}
+
+      if (!userPhone) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#666;">No mobile number linked to this account yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#666;">Loading your orders...</td></tr>`;
+
+      const { data, error } = await supabaseClient
+        .from('customer_orders')
+        .select('*')
+        .eq('phone', userPhone)
+        .order('order_date', { ascending: false })
+        .limit(10);
+
+      if (error) {
+        console.error('Error loading orders:', error.message);
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#b91c1c;">Could not load orders right now.</td></tr>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#666;">No orders found for ${userPhone}. Place your first order!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.map(o => {
+        const ref = o.order_ref || o.order_id;
+        const status = o.order_status || o.status || 'Pending';
+        const cls = getStatusClass(status);
+        const total = Number(o.total_amount || 0).toFixed(2);
+        return `
+          <tr>
+            <td><strong>${ref}</strong></td>
+            <td>${o.order_date || '-'}</td>
+            <td>₹${total}</td>
+            <td><span class="status-pill ${cls}">${status}</span></td>
+            <td><a href="#track" class="view-all" onclick="trackLiveOrder('${ref}')">View Details</a></td>
+          </tr>
+        `;
+      }).join('');
+
+      trackLiveOrder(data[0].order_ref || data[0].order_id);
+    }
+
+    async function trackLiveOrder(orderRef) {
+      const ref = (orderRef || '').trim();
+      const idLabel = document.getElementById('trackedIdLabel');
+      const noteEl = document.getElementById('trackNote');
+      const steps = document.querySelectorAll('#stepper .step');
+
+      if (!ref) {
+        noteEl.textContent = 'Please enter a valid Order No. (e.g. ORD1234).';
+        return;
+      }
+
+      idLabel.textContent = ref;
+      noteEl.textContent = 'Checking live status...';
+
+      const { data, error } = await supabaseClient
+        .from('customer_orders')
+        .select('*')
+        .or(`order_ref.eq.${ref},order_id.eq.${ref}`)
+        .maybeSingle();
+
+      if (error || !data) {
+        noteEl.textContent = `Order "${ref}" not found. Please check your Order No. and try again.`;
+        steps.forEach(el => el.classList.remove('done'));
+        return;
+      }
+
+      const status = data.order_status || data.status || 'Pending';
+      const stepNum = getStatusStep(status);
+      const payStatus = data.payment_status || 'Pending';
+
+      steps.forEach((el, i) => el.classList.toggle('done', i < stepNum));
+      noteEl.textContent = `🚚 Order ${ref} — Status: ${status} | Payment: ${payStatus} | Total: ₹${Number(data.total_amount || 0).toFixed(2)}`;
+    }
+
+    document.getElementById('trackBtn').onclick = () => {
+      trackLiveOrder(document.getElementById('orderRefInput').value);
+    };
+
+    document.addEventListener('DOMContentLoaded', loadLiveOrders);
+    loadLiveOrders();
 
     // ==========================================
     // AUTHENTICATION & DYNAMIC USER DISPLAY
@@ -1264,291 +1350,309 @@
     document.addEventListener('DOMContentLoaded', updateAllUserNames);
     updateAllUserNames();
 
-function hideAllAuthBoxes() {
-  ['logout-confirm-box', 'login-box', 'signup-box', 'forgot-box', 'reset-pass-box'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = 'none';
-  });
-}
-
-function handleLogout() {
-  document.getElementById('auth-overlay').style.display = 'flex';
-  document.body.style.overflow = 'hidden';
-  hideAllAuthBoxes();
-  document.getElementById('logout-confirm-title').textContent = 'Are you sure to Logout?';
-  document.getElementById('logout-confirm-msg').textContent = '';
-  document.getElementById('logout-confirm-buttons').style.display = 'block';
-  document.getElementById('logout-confirm-box').style.display = 'block';
-}
-
-function closeLogoutPopup() {
-  document.getElementById('auth-overlay').style.display = 'none';
-  hideAllAuthBoxes();
-  document.body.style.overflow = '';
-}
-
-function closeAuthOverlay() {
-  document.getElementById('auth-overlay').style.display = 'none';
-  hideAllAuthBoxes();
-  document.body.style.overflow = '';
-}
-
-function showLoginBox() {
-  document.getElementById('auth-overlay').style.display = 'flex';
-  document.body.style.overflow = 'hidden';
-  hideAllAuthBoxes();
-  document.getElementById('login-box').style.display = 'block';
-}
-
-function showSignupBox() {
-  hideAllAuthBoxes();
-  document.getElementById('signup-box').style.display = 'block';
-}
-
-function showForgotBox() {
-  hideAllAuthBoxes();
-  document.getElementById('forgot-box').style.display = 'block';
-}
-
-async function confirmLogout() {
-  try {
-    if (typeof supabaseClient !== 'undefined' && supabaseClient.auth) {
-      await supabaseClient.auth.signOut();
+    function hideAllAuthBoxes() {
+      ['logout-confirm-box', 'login-box', 'signup-box', 'forgot-box', 'reset-pass-box'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
     }
-    localStorage.removeItem('luitpar_user');
-    localStorage.removeItem('user_phone');
-    localStorage.removeItem('user_email');
-    sessionStorage.clear();
-    updateAllUserNames();
 
-    document.getElementById('logout-confirm-title').textContent = 'You successfully logged out.';
-    document.getElementById('logout-confirm-msg').textContent = 'Opening Login...';
-    document.getElementById('logout-confirm-buttons').style.display = 'none';
+    function handleLogout() {
+      document.getElementById('auth-overlay').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      hideAllAuthBoxes();
+      document.getElementById('logout-confirm-title').textContent = 'Are you sure to Logout?';
+      document.getElementById('logout-confirm-msg').textContent = '';
+      document.getElementById('logout-confirm-buttons').style.display = 'block';
+      document.getElementById('logout-confirm-box').style.display = 'block';
+    }
 
-    setTimeout(() => showLoginBox(), 1000);
-  } catch (err) {
-    console.error('Logout error:', err);
-  }
-}
+    function closeLogoutPopup() {
+      document.getElementById('auth-overlay').style.display = 'none';
+      hideAllAuthBoxes();
+      document.body.style.overflow = '';
+    }
 
-async function handleCustomerLogin() {
-  const email = document.getElementById('li-email').value.trim().toLowerCase();
-  const password = document.getElementById('li-pass').value;
-  const msg = document.getElementById('li-msg');
+    function closeAuthOverlay() {
+      document.getElementById('auth-overlay').style.display = 'none';
+      hideAllAuthBoxes();
+      document.body.style.overflow = '';
+    }
 
-  if (!email || !password) {
-    msg.style.color = 'red';
-    msg.textContent = 'Please enter both Email and Password.';
-    return;
-  }
+    function showLoginBox() {
+      document.getElementById('auth-overlay').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      hideAllAuthBoxes();
+      document.getElementById('login-box').style.display = 'block';
+    }
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    function showSignupBox() {
+      hideAllAuthBoxes();
+      document.getElementById('signup-box').style.display = 'block';
+    }
 
-  if (error) {
-    msg.style.color = 'red';
-    msg.textContent = error.message;
-  } else {
-    const meta = data.user.user_metadata || {};
-    localStorage.setItem('luitpar_user', JSON.stringify({
-      name: meta.full_name || email.split('@')[0],
-      phone: meta.phone || '',
-      email: data.user.email
-    }));
-    updateAllUserNames();
-    msg.style.color = 'green';
-    msg.textContent = 'Login successful!';
-    setTimeout(() => window.location.reload(), 800);
-  }
-}
+    function showForgotBox() {
+      hideAllAuthBoxes();
+      document.getElementById('forgot-box').style.display = 'block';
+    }
 
-async function handleCustomerSignup() {
-  const name = document.getElementById('su-name').value.trim();
-  const phone = document.getElementById('su-phone').value.trim().replace(/\D/g, '');
-  const email = document.getElementById('su-email').value.trim().toLowerCase();
-  const password = document.getElementById('su-pass').value;
-  const msg = document.getElementById('su-msg');
+    async function confirmLogout() {
+      try {
+        if (typeof supabaseClient !== 'undefined' && supabaseClient.auth) {
+          await supabaseClient.auth.signOut();
+        }
+        localStorage.removeItem('luitpar_user');
+        localStorage.removeItem('user_phone');
+        localStorage.removeItem('user_email');
+        sessionStorage.clear();
+        updateAllUserNames();
 
-  if (!name || phone.length !== 10 || !email || password.length < 6) {
-    msg.style.color = 'red';
-    msg.textContent = 'Enter valid Name, 10-digit Mobile, Email, and Password (min 6 chars).';
-    return;
-  }
+        document.getElementById('logout-confirm-title').textContent = 'You successfully logged out.';
+        document.getElementById('logout-confirm-msg').textContent = 'Opening Login...';
+        document.getElementById('logout-confirm-buttons').style.display = 'none';
 
-  // 1. Check if Mobile Number or Email ID is already registered
-  const { data: existing, error: checkError } = await supabaseClient
-    .from('customer_profiles')
-    .select('id, phone, email')
-    .or(`phone.eq.${phone},email.eq.${email}`)
-    .limit(1);
-
-  if (existing && existing.length > 0) {
-    msg.style.color = 'red';
-    msg.textContent = 'This Mobile Number or Email ID is already registered. Please Login.';
-    return;
-  }
-
-  // 2. Register in Supabase Auth
-  const { data, error } = await supabaseClient.auth.signUp({
-    email: email,
-    password: password,
-    options: { data: { full_name: name, phone: phone } }
-  });
-
-  if (error) {
-    msg.style.color = 'red';
-    msg.textContent = error.message;
-    return;
-  }
-
-  // 3. Save unique mobile + email in customer_profiles
-  if (data && data.user) {
-    await supabaseClient.from('customer_profiles').insert([{
-      id: data.user.id,
-      full_name: name,
-      phone: phone,
-      email: email
-    }]);
-  }
-
-  localStorage.setItem('luitpar_user', JSON.stringify({ name, phone, email }));
-  updateAllUserNames();
-  msg.style.color = 'green';
-  msg.textContent = 'Account created successfully!';
-  setTimeout(() => window.location.reload(), 1000);
-}
-
-async function handleForgotPassword() {
-  const email = document.getElementById('fp-email').value.trim().toLowerCase();
-  const msg = document.getElementById('fp-msg');
-
-  if (!email) {
-    msg.style.color = 'red';
-    msg.textContent = 'Please enter your registered Email ID.';
-    return;
-  }
-
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + window.location.pathname
-  });
-
-  if (error) {
-    msg.style.color = 'red';
-    msg.textContent = error.message;
-  } else {
-    msg.style.color = 'green';
-    msg.textContent = 'Password reset link sent! Please check your email inbox.';
-  }
-}
-
-async function handleUpdateNewPassword() {
-  const newPassword = document.getElementById('rp-pass').value;
-  const msg = document.getElementById('rp-msg');
-
-  if (newPassword.length < 6) {
-    msg.style.color = 'red';
-    msg.textContent = 'Password must be at least 6 characters.';
-    return;
-  }
-
-  const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
-
-  if (error) {
-    msg.style.color = 'red';
-    msg.textContent = error.message;
-  } else {
-    msg.style.color = 'green';
-    msg.textContent = 'Password updated! Opening Login...';
-    setTimeout(() => showLoginBox(), 1200);
-  }
-}
-
-// Automatically open "New Password" box when user clicks the reset link from email
-supabaseClient.auth.onAuthStateChange((event) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    document.getElementById('auth-overlay').style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-    hideAllAuthBoxes();
-    document.getElementById('reset-pass-box').style.display = 'block';
-  }
-});  
-// Highlight the clicked nav link & smooth scroll to its section
-document.querySelectorAll('.nav-links a').forEach(link => {
-  link.addEventListener('click', (e) => {
-    const targetId = link.getAttribute('href');
-    if (targetId && targetId.startsWith('#')) {
-      e.preventDefault();
-      document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
-      link.classList.add('active');
-      const target = document.querySelector(targetId);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => showLoginBox(), 1000);
+      } catch (err) {
+        console.error('Logout error:', err);
       }
     }
-  });
-});  
+
+    async function handleCustomerLogin() {
+      const input = document.getElementById('li-email').value.trim();
+      const password = document.getElementById('li-pass').value;
+      const msg = document.getElementById('li-msg');
+
+      if (!input || !password) {
+        msg.style.color = 'red';
+        msg.textContent = 'Please enter your Mobile Number/Email and Password.';
+        return;
+      }
+
+      let loginEmail = input.toLowerCase();
+      const digitsOnly = input.replace(/\D/g, '');
+
+      if (!input.includes('@') && digitsOnly.length === 10) {
+        const { data: profile, error: lookupError } = await supabaseClient
+          .from('customer_profiles')
+          .select('email')
+          .eq('phone', digitsOnly)
+          .maybeSingle();
+
+        if (lookupError || !profile || !profile.email) {
+          msg.style.color = 'red';
+          msg.textContent = 'No account found with this Mobile Number.';
+          return;
+        }
+        loginEmail = profile.email;
+      }
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: loginEmail,
+        password: password
+      });
+
+      if (error) {
+        msg.style.color = 'red';
+        msg.textContent = error.message;
+      } else {
+        const meta = data.user.user_metadata || {};
+        localStorage.setItem('luitpar_user', JSON.stringify({
+          name: meta.full_name || loginEmail.split('@')[0],
+          phone: meta.phone || (digitsOnly.length === 10 ? digitsOnly : ''),
+          email: data.user.email
+        }));
+        updateAllUserNames();
+        msg.style.color = 'green';
+        msg.textContent = 'Login successful!';
+        setTimeout(() => window.location.reload(), 800);
+      }
+    }
+
+    async function handleCustomerSignup() {
+      const name = document.getElementById('su-name').value.trim();
+      const phone = document.getElementById('su-phone').value.trim().replace(/\D/g, '');
+      const email = document.getElementById('su-email').value.trim().toLowerCase();
+      const password = document.getElementById('su-pass').value;
+      const msg = document.getElementById('su-msg');
+
+      if (!name || phone.length !== 10 || !email || password.length < 6) {
+        msg.style.color = 'red';
+        msg.textContent = 'Enter valid Name, 10-digit Mobile, Email, and Password (min 6 chars).';
+        return;
+      }
+
+      const { data: existing } = await supabaseClient
+        .from('customer_profiles')
+        .select('id, phone, email')
+        .or(`phone.eq.${phone},email.eq.${email}`)
+        .limit(1);
+
+      if (existing && existing.length > 0) {
+        msg.style.color = 'red';
+        msg.textContent = 'This Mobile Number or Email ID is already registered. Please Login.';
+        return;
+      }
+
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: { data: { full_name: name, phone: phone } }
+      });
+
+      if (error) {
+        msg.style.color = 'red';
+        msg.textContent = error.message;
+        return;
+      }
+
+      if (data && data.user) {
+        await supabaseClient.from('customer_profiles').insert([{
+          id: data.user.id,
+          full_name: name,
+          phone: phone,
+          email: email
+        }]);
+      }
+
+      localStorage.setItem('luitpar_user', JSON.stringify({ name, phone, email }));
+      updateAllUserNames();
+      msg.style.color = 'green';
+      msg.textContent = 'Account created successfully!';
+      setTimeout(() => window.location.reload(), 1000);
+    }
+
+    async function handleForgotPassword() {
+      const email = document.getElementById('fp-email').value.trim().toLowerCase();
+      const msg = document.getElementById('fp-msg');
+
+      if (!email) {
+        msg.style.color = 'red';
+        msg.textContent = 'Please enter your registered Email ID.';
+        return;
+      }
+
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+
+      if (error) {
+        msg.style.color = 'red';
+        msg.textContent = error.message;
+      } else {
+        msg.style.color = 'green';
+        msg.textContent = 'Password reset link sent! Please check your email inbox.';
+      }
+    }
+
+    async function handleUpdateNewPassword() {
+      const newPassword = document.getElementById('rp-pass').value;
+      const msg = document.getElementById('rp-msg');
+
+      if (newPassword.length < 6) {
+        msg.style.color = 'red';
+        msg.textContent = 'Password must be at least 6 characters.';
+        return;
+      }
+
+      const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+
+      if (error) {
+        msg.style.color = 'red';
+        msg.textContent = error.message;
+      } else {
+        msg.style.color = 'green';
+        msg.textContent = 'Password updated! Opening Login...';
+        setTimeout(() => showLoginBox(), 1200);
+      }
+    }
+
+    supabaseClient.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        document.getElementById('auth-overlay').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        hideAllAuthBoxes();
+        document.getElementById('reset-pass-box').style.display = 'block';
+      }
+    });
+
+    // Highlight the clicked nav link & smooth scroll to its section
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const targetId = link.getAttribute('href');
+        if (targetId && targetId.startsWith('#')) {
+          e.preventDefault();
+          document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+          link.classList.add('active');
+          const target = document.querySelector(targetId);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      });
+    });
   </script>
 
   <div id="auth-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#0f2e1f; z-index:99999; align-items:center; justify-content:center; flex-direction:column;">
 
-  <!-- 1. Logout Confirmation Card -->
-  <div id="logout-confirm-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:320px; text-align:center; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
-    <h3 id="logout-confirm-title" style="margin-top:0; color:#14452f;">Are you sure to Logout?</h3>
-    <p id="logout-confirm-msg" style="font-size:14px; color:#555; margin-bottom:20px;"></p>
-    <div id="logout-confirm-buttons">
-      <button onclick="confirmLogout()" style="background:#14452f; color:#fff; padding:10px 22px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; margin-right:8px;">Confirm</button>
-      <button onclick="closeLogoutPopup()" style="background:#eee; color:#333; padding:10px 22px; border:none; border-radius:6px; cursor:pointer;">Cancel</button>
+    <!-- 1. Logout Confirmation Card -->
+    <div id="logout-confirm-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:320px; text-align:center; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+      <h3 id="logout-confirm-title" style="margin-top:0; color:#14452f;">Are you sure to Logout?</h3>
+      <p id="logout-confirm-msg" style="font-size:14px; color:#555; margin-bottom:20px;"></p>
+      <div id="logout-confirm-buttons">
+        <button onclick="confirmLogout()" style="background:#14452f; color:#fff; padding:10px 22px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; margin-right:8px;">Confirm</button>
+        <button onclick="closeLogoutPopup()" style="background:#eee; color:#333; padding:10px 22px; border:none; border-radius:6px; cursor:pointer;">Cancel</button>
+      </div>
     </div>
-  </div>
 
-  <!-- 2. Login Card -->
-  <div id="login-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
-    <h2 style="margin-top:0; color:#14452f; text-align:center;">Luitpar Premium Tea</h2>
-    <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Login to Your Account</p>
-    <input id="li-email" type="text" placeholder="Mobile Number or Email ID" style="width:100%; ... padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-    <input id="li-pass" type="password" placeholder="Password" style="width:100%; padding:10px; margin-bottom:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-    <p style="text-align:right; margin-bottom:12px;">
-      <a href="javascript:void(0)" onclick="showForgotBox()" style="font-size:12px; color:#14452f; text-decoration:underline;">Forgot Password?</a>
-    </p>
-    <button onclick="handleCustomerLogin()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Login</button>
-    <button onclick="closeAuthOverlay()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Store</button>
-    <p style="font-size:13px; text-align:center; margin-top:12px;">New customer? <a href="javascript:void(0)" onclick="showSignupBox()" style="color:#14452f; font-weight:bold; text-decoration:underline;">Create Account</a></p>
-    <p id="li-msg" style="font-size:13px; margin-top:8px; text-align:center;"></p>
-  </div>
+    <!-- 2. Login Card -->
+    <div id="login-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+      <h2 style="margin-top:0; color:#14452f; text-align:center;">Luitpar Premium Tea</h2>
+      <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Login to Your Account</p>
+      <input id="li-email" type="text" placeholder="Mobile Number or Email ID" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+      <input id="li-pass" type="password" placeholder="Password" style="width:100%; padding:10px; margin-bottom:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+      <p style="text-align:right; margin-bottom:12px;">
+        <a href="javascript:void(0)" onclick="showForgotBox()" style="font-size:12px; color:#14452f; text-decoration:underline;">Forgot Password?</a>
+      </p>
+      <button onclick="handleCustomerLogin()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Login</button>
+      <button onclick="closeAuthOverlay()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Store</button>
+      <p style="font-size:13px; text-align:center; margin-top:12px;">New customer? <a href="javascript:void(0)" onclick="showSignupBox()" style="color:#14452f; font-weight:bold; text-decoration:underline;">Create Account</a></p>
+      <p id="li-msg" style="font-size:13px; margin-top:8px; text-align:center;"></p>
+    </div>
 
-  <!-- 3. Sign Up Card -->
-  <div id="signup-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
-    <h2 style="margin-top:0; color:#14452f; text-align:center;">Luitpar Premium Tea</h2>
-    <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Create Customer Account</p>
-    <input id="su-name" type="text" placeholder="Full Name" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-    <input id="su-phone" type="tel" placeholder="Mobile Number (10 digits)" maxlength="10" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-    <input id="su-email" type="email" placeholder="Email ID" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-    <input id="su-pass" type="password" placeholder="Create Password (min 6 chars)" style="width:100%; padding:10px; margin-bottom:14px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-    <button onclick="handleCustomerSignup()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Sign Up</button>
-    <button onclick="closeAuthOverlay()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Store</button>
-    <p style="font-size:13px; text-align:center; margin-top:12px;">Already have an account? <a href="javascript:void(0)" onclick="showLoginBox()" style="color:#14452f; font-weight:bold; text-decoration:underline;">Login</a></p>
-    <p id="su-msg" style="font-size:13px; margin-top:8px; text-align:center;"></p>
-  </div>
+    <!-- 3. Sign Up Card -->
+    <div id="signup-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+      <h2 style="margin-top:0; color:#14452f; text-align:center;">Luitpar Premium Tea</h2>
+      <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Create Customer Account</p>
+      <input id="su-name" type="text" placeholder="Full Name" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+      <input id="su-phone" type="tel" placeholder="Mobile Number (10 digits)" maxlength="10" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+      <input id="su-email" type="email" placeholder="Email ID" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+      <input id="su-pass" type="password" placeholder="Create Password (min 6 chars)" style="width:100%; padding:10px; margin-bottom:14px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+      <button onclick="handleCustomerSignup()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Sign Up</button>
+      <button onclick="closeAuthOverlay()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Store</button>
+      <p style="font-size:13px; text-align:center; margin-top:12px;">Already have an account? <a href="javascript:void(0)" onclick="showLoginBox()" style="color:#14452f; font-weight:bold; text-decoration:underline;">Login</a></p>
+      <p id="su-msg" style="font-size:13px; margin-top:8px; text-align:center;"></p>
+    </div>
 
-  <!-- 4. Forgot Password Card -->
-  <div id="forgot-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
-    <h2 style="margin-top:0; color:#14452f; text-align:center;">Reset Password</h2>
-    <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Enter your registered Email ID</p>
-    <input id="fp-email" type="email" placeholder="Registered Email ID" style="width:100%; padding:10px; margin-bottom:14px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-    <button onclick="handleForgotPassword()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Send Reset Link</button>
-    <button onclick="showLoginBox()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Login</button>
-    <p id="fp-msg" style="font-size:13px; margin-top:10px; text-align:center;"></p>
-  </div>
+    <!-- 4. Forgot Password Card -->
+    <div id="forgot-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+      <h2 style="margin-top:0; color:#14452f; text-align:center;">Reset Password</h2>
+      <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Enter your registered Email ID</p>
+      <input id="fp-email" type="email" placeholder="Registered Email ID" style="width:100%; padding:10px; margin-bottom:14px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+      <button onclick="handleForgotPassword()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Send Reset Link</button>
+      <button onclick="showLoginBox()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Login</button>
+      <p id="fp-msg" style="font-size:13px; margin-top:10px; text-align:center;"></p>
+    </div>
 
-  <!-- 5. Set New Password Card (after clicking email reset link) -->
-  <div id="reset-pass-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
-    <h2 style="margin-top:0; color:#14452f; text-align:center;">New Password</h2>
-    <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Enter your new password</p>
-    <input id="rp-pass" type="password" placeholder="New Password (min 6 chars)" style="width:100%; padding:10px; margin-bottom:14px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-    <button onclick="handleUpdateNewPassword()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Update Password</button>
-    <p id="rp-msg" style="font-size:13px; margin-top:10px; text-align:center;"></p>
-  </div>
+    <!-- 5. Set New Password Card (after clicking email reset link) -->
+    <div id="reset-pass-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+      <h2 style="margin-top:0; color:#14452f; text-align:center;">New Password</h2>
+      <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Enter your new password</p>
+      <input id="rp-pass" type="password" placeholder="New Password (min 6 chars)" style="width:100%; padding:10px; margin-bottom:14px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+      <button onclick="handleUpdateNewPassword()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Update Password</button>
+      <p id="rp-msg" style="font-size:13px; margin-top:10px; text-align:center;"></p>
+    </div>
 
-</div>
+  </div>
 
 </body>
 </html>
