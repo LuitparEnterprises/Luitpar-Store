@@ -1264,112 +1264,276 @@
     document.addEventListener('DOMContentLoaded', updateAllUserNames);
     updateAllUserNames();
 
-    function handleLogout() {
-      document.getElementById('auth-overlay').style.display = 'flex';
-      document.body.style.overflow = 'hidden';
+function hideAllAuthBoxes() {
+  ['logout-confirm-box', 'login-box', 'signup-box', 'forgot-box', 'reset-pass-box'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+}
 
-      document.getElementById('logout-confirm-title').textContent = 'Are you sure to Logout?';
-      document.getElementById('logout-confirm-msg').textContent = '';
-      document.getElementById('logout-confirm-buttons').style.display = 'block';
-      document.getElementById('logout-confirm-box').style.display = 'block';
-      document.getElementById('signup-box').style.display = 'none';
+function handleLogout() {
+  document.getElementById('auth-overlay').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  hideAllAuthBoxes();
+  document.getElementById('logout-confirm-title').textContent = 'Are you sure to Logout?';
+  document.getElementById('logout-confirm-msg').textContent = '';
+  document.getElementById('logout-confirm-buttons').style.display = 'block';
+  document.getElementById('logout-confirm-box').style.display = 'block';
+}
+
+function closeLogoutPopup() {
+  document.getElementById('auth-overlay').style.display = 'none';
+  hideAllAuthBoxes();
+  document.body.style.overflow = '';
+}
+
+function closeAuthOverlay() {
+  document.getElementById('auth-overlay').style.display = 'none';
+  hideAllAuthBoxes();
+  document.body.style.overflow = '';
+}
+
+function showLoginBox() {
+  document.getElementById('auth-overlay').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  hideAllAuthBoxes();
+  document.getElementById('login-box').style.display = 'block';
+}
+
+function showSignupBox() {
+  hideAllAuthBoxes();
+  document.getElementById('signup-box').style.display = 'block';
+}
+
+function showForgotBox() {
+  hideAllAuthBoxes();
+  document.getElementById('forgot-box').style.display = 'block';
+}
+
+async function confirmLogout() {
+  try {
+    if (typeof supabaseClient !== 'undefined' && supabaseClient.auth) {
+      await supabaseClient.auth.signOut();
     }
+    localStorage.removeItem('luitpar_user');
+    localStorage.removeItem('user_phone');
+    localStorage.removeItem('user_email');
+    sessionStorage.clear();
+    updateAllUserNames();
 
-    function closeLogoutPopup() {
-      document.getElementById('auth-overlay').style.display = 'none';
-      document.getElementById('logout-confirm-box').style.display = 'none';
-      document.body.style.overflow = '';
-    }
+    document.getElementById('logout-confirm-title').textContent = 'You successfully logged out.';
+    document.getElementById('logout-confirm-msg').textContent = 'Opening Login...';
+    document.getElementById('logout-confirm-buttons').style.display = 'none';
 
-    function closeAuthOverlay() {
-      document.getElementById('auth-overlay').style.display = 'none';
-      document.getElementById('signup-box').style.display = 'none';
-      document.body.style.overflow = '';
-    }
+    setTimeout(() => showLoginBox(), 1000);
+  } catch (err) {
+    console.error('Logout error:', err);
+  }
+}
 
-    async function confirmLogout() {
-      try {
-        if (typeof supabaseClient !== 'undefined' && supabaseClient.auth) {
-          await supabaseClient.auth.signOut();
-        }
-        localStorage.removeItem('luitpar_user');
-        localStorage.removeItem('user_phone');
-        localStorage.removeItem('user_email');
-        sessionStorage.clear();
-        updateAllUserNames();
+async function handleCustomerLogin() {
+  const email = document.getElementById('li-email').value.trim().toLowerCase();
+  const password = document.getElementById('li-pass').value;
+  const msg = document.getElementById('li-msg');
 
-        document.getElementById('logout-confirm-title').textContent = 'You successfully logged out.';
-        document.getElementById('logout-confirm-msg').textContent = 'Opening Sign Up...';
-        document.getElementById('logout-confirm-buttons').style.display = 'none';
+  if (!email || !password) {
+    msg.style.color = 'red';
+    msg.textContent = 'Please enter both Email and Password.';
+    return;
+  }
 
-        setTimeout(() => {
-          document.getElementById('logout-confirm-box').style.display = 'none';
-          document.getElementById('signup-box').style.display = 'block';
-        }, 1200);
-      } catch (err) {
-        console.error('Logout error:', err);
-      }
-    }
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
 
-    async function handleCustomerSignup() {
-      const name = document.getElementById('su-name').value.trim();
-      const phone = document.getElementById('su-phone').value.trim();
-      const email = document.getElementById('su-email').value.trim();
-      const password = document.getElementById('su-pass').value;
-      const msg = document.getElementById('su-msg');
+  if (error) {
+    msg.style.color = 'red';
+    msg.textContent = error.message;
+  } else {
+    const meta = data.user.user_metadata || {};
+    localStorage.setItem('luitpar_user', JSON.stringify({
+      name: meta.full_name || email.split('@')[0],
+      phone: meta.phone || '',
+      email: data.user.email
+    }));
+    updateAllUserNames();
+    msg.style.color = 'green';
+    msg.textContent = 'Login successful!';
+    setTimeout(() => window.location.reload(), 800);
+  }
+}
 
-      if (!name || !phone || !email || password.length < 6) {
-        msg.style.color = 'red';
-        msg.textContent = 'Please fill all fields (password min 6 characters).';
-        return;
-      }
+async function handleCustomerSignup() {
+  const name = document.getElementById('su-name').value.trim();
+  const phone = document.getElementById('su-phone').value.trim().replace(/\D/g, '');
+  const email = document.getElementById('su-email').value.trim().toLowerCase();
+  const password = document.getElementById('su-pass').value;
+  const msg = document.getElementById('su-msg');
 
-      const { data, error } = await supabaseClient.auth.signUp({
-        email: email,
-        password: password,
-        options: { data: { full_name: name, phone: phone } }
-      });
+  if (!name || phone.length !== 10 || !email || password.length < 6) {
+    msg.style.color = 'red';
+    msg.textContent = 'Enter valid Name, 10-digit Mobile, Email, and Password (min 6 chars).';
+    return;
+  }
 
-      if (error) {
-        msg.style.color = 'red';
-        msg.textContent = error.message;
-      } else {
-        localStorage.setItem('luitpar_user', JSON.stringify({ name, phone, email }));
-        updateAllUserNames();
-        msg.style.color = 'green';
-        msg.textContent = 'Account created successfully!';
-        setTimeout(() => window.location.reload(), 1000);
-      }
-    }
+  // 1. Check if Mobile Number or Email ID is already registered
+  const { data: existing, error: checkError } = await supabaseClient
+    .from('customer_profiles')
+    .select('id, phone, email')
+    .or(`phone.eq.${phone},email.eq.${email}`)
+    .limit(1);
+
+  if (existing && existing.length > 0) {
+    msg.style.color = 'red';
+    msg.textContent = 'This Mobile Number or Email ID is already registered. Please Login.';
+    return;
+  }
+
+  // 2. Register in Supabase Auth
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password,
+    options: { data: { full_name: name, phone: phone } }
+  });
+
+  if (error) {
+    msg.style.color = 'red';
+    msg.textContent = error.message;
+    return;
+  }
+
+  // 3. Save unique mobile + email in customer_profiles
+  if (data && data.user) {
+    await supabaseClient.from('customer_profiles').insert([{
+      id: data.user.id,
+      full_name: name,
+      phone: phone,
+      email: email
+    }]);
+  }
+
+  localStorage.setItem('luitpar_user', JSON.stringify({ name, phone, email }));
+  updateAllUserNames();
+  msg.style.color = 'green';
+  msg.textContent = 'Account created successfully!';
+  setTimeout(() => window.location.reload(), 1000);
+}
+
+async function handleForgotPassword() {
+  const email = document.getElementById('fp-email').value.trim().toLowerCase();
+  const msg = document.getElementById('fp-msg');
+
+  if (!email) {
+    msg.style.color = 'red';
+    msg.textContent = 'Please enter your registered Email ID.';
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  if (error) {
+    msg.style.color = 'red';
+    msg.textContent = error.message;
+  } else {
+    msg.style.color = 'green';
+    msg.textContent = 'Password reset link sent! Please check your email inbox.';
+  }
+}
+
+async function handleUpdateNewPassword() {
+  const newPassword = document.getElementById('rp-pass').value;
+  const msg = document.getElementById('rp-msg');
+
+  if (newPassword.length < 6) {
+    msg.style.color = 'red';
+    msg.textContent = 'Password must be at least 6 characters.';
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+
+  if (error) {
+    msg.style.color = 'red';
+    msg.textContent = error.message;
+  } else {
+    msg.style.color = 'green';
+    msg.textContent = 'Password updated! Opening Login...';
+    setTimeout(() => showLoginBox(), 1200);
+  }
+}
+
+// Automatically open "New Password" box when user clicks the reset link from email
+supabaseClient.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    document.getElementById('auth-overlay').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    hideAllAuthBoxes();
+    document.getElementById('reset-pass-box').style.display = 'block';
+  }
+});    
   </script>
 
-  <!-- Full-Screen Logout & Signup Overlay (Hides Shopping Page) -->
   <div id="auth-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#0f2e1f; z-index:99999; align-items:center; justify-content:center; flex-direction:column;">
 
-    <!-- 1. Logout Confirmation Card -->
-    <div id="logout-confirm-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:320px; text-align:center; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
-      <h3 id="logout-confirm-title" style="margin-top:0; color:#14452f;">Are you sure to Logout?</h3>
-      <p id="logout-confirm-msg" style="font-size:14px; color:#555; margin-bottom:20px;"></p>
-      <div id="logout-confirm-buttons">
-        <button onclick="confirmLogout()" style="background:#14452f; color:#fff; padding:10px 22px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; margin-right:8px;">Confirm</button>
-        <button onclick="closeLogoutPopup()" style="background:#eee; color:#333; padding:10px 22px; border:none; border-radius:6px; cursor:pointer;">Cancel</button>
-      </div>
+  <!-- 1. Logout Confirmation Card -->
+  <div id="logout-confirm-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:320px; text-align:center; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+    <h3 id="logout-confirm-title" style="margin-top:0; color:#14452f;">Are you sure to Logout?</h3>
+    <p id="logout-confirm-msg" style="font-size:14px; color:#555; margin-bottom:20px;"></p>
+    <div id="logout-confirm-buttons">
+      <button onclick="confirmLogout()" style="background:#14452f; color:#fff; padding:10px 22px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; margin-right:8px;">Confirm</button>
+      <button onclick="closeLogoutPopup()" style="background:#eee; color:#333; padding:10px 22px; border:none; border-radius:6px; cursor:pointer;">Cancel</button>
     </div>
-
-    <!-- 2. Sign Up Card -->
-    <div id="signup-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
-      <h2 style="margin-top:0; color:#14452f; text-align:center;">Luitpar Premium Tea</h2>
-      <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Create Customer Account</p>
-      <input id="su-name" type="text" placeholder="Full Name" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-      <input id="su-phone" type="tel" placeholder="Mobile Number (10 digits)" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-      <input id="su-email" type="email" placeholder="Email ID" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-      <input id="su-pass" type="password" placeholder="Create Password (min 6 chars)" style="width:100%; padding:10px; margin-bottom:14px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
-      <button onclick="handleCustomerSignup()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Sign Up</button>
-      <button onclick="closeAuthOverlay()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Store</button>
-      <p id="su-msg" style="font-size:13px; margin-top:10px; text-align:center;"></p>
-    </div>
-
   </div>
+
+  <!-- 2. Login Card -->
+  <div id="login-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+    <h2 style="margin-top:0; color:#14452f; text-align:center;">Luitpar Premium Tea</h2>
+    <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Login to Your Account</p>
+    <input id="li-email" type="email" placeholder="Email ID" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+    <input id="li-pass" type="password" placeholder="Password" style="width:100%; padding:10px; margin-bottom:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+    <p style="text-align:right; margin-bottom:12px;">
+      <a href="javascript:void(0)" onclick="showForgotBox()" style="font-size:12px; color:#14452f; text-decoration:underline;">Forgot Password?</a>
+    </p>
+    <button onclick="handleCustomerLogin()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Login</button>
+    <button onclick="closeAuthOverlay()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Store</button>
+    <p style="font-size:13px; text-align:center; margin-top:12px;">New customer? <a href="javascript:void(0)" onclick="showSignupBox()" style="color:#14452f; font-weight:bold; text-decoration:underline;">Create Account</a></p>
+    <p id="li-msg" style="font-size:13px; margin-top:8px; text-align:center;"></p>
+  </div>
+
+  <!-- 3. Sign Up Card -->
+  <div id="signup-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+    <h2 style="margin-top:0; color:#14452f; text-align:center;">Luitpar Premium Tea</h2>
+    <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Create Customer Account</p>
+    <input id="su-name" type="text" placeholder="Full Name" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+    <input id="su-phone" type="tel" placeholder="Mobile Number (10 digits)" maxlength="10" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+    <input id="su-email" type="email" placeholder="Email ID" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+    <input id="su-pass" type="password" placeholder="Create Password (min 6 chars)" style="width:100%; padding:10px; margin-bottom:14px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+    <button onclick="handleCustomerSignup()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Sign Up</button>
+    <button onclick="closeAuthOverlay()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Store</button>
+    <p style="font-size:13px; text-align:center; margin-top:12px;">Already have an account? <a href="javascript:void(0)" onclick="showLoginBox()" style="color:#14452f; font-weight:bold; text-decoration:underline;">Login</a></p>
+    <p id="su-msg" style="font-size:13px; margin-top:8px; text-align:center;"></p>
+  </div>
+
+  <!-- 4. Forgot Password Card -->
+  <div id="forgot-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+    <h2 style="margin-top:0; color:#14452f; text-align:center;">Reset Password</h2>
+    <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Enter your registered Email ID</p>
+    <input id="fp-email" type="email" placeholder="Registered Email ID" style="width:100%; padding:10px; margin-bottom:14px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+    <button onclick="handleForgotPassword()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Send Reset Link</button>
+    <button onclick="showLoginBox()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Login</button>
+    <p id="fp-msg" style="font-size:13px; margin-top:10px; text-align:center;"></p>
+  </div>
+
+  <!-- 5. Set New Password Card (after clicking email reset link) -->
+  <div id="reset-pass-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+    <h2 style="margin-top:0; color:#14452f; text-align:center;">New Password</h2>
+    <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Enter your new password</p>
+    <input id="rp-pass" type="password" placeholder="New Password (min 6 chars)" style="width:100%; padding:10px; margin-bottom:14px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;" />
+    <button onclick="handleUpdateNewPassword()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Update Password</button>
+    <p id="rp-msg" style="font-size:13px; margin-top:10px; text-align:center;"></p>
+  </div>
+
+</div>
 
 </body>
 </html>
