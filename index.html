@@ -1575,21 +1575,58 @@
       }
     });
 
-    // Highlight the clicked nav link & smooth scroll to its section
-    document.querySelectorAll('.nav-links a').forEach(link => {
-      link.addEventListener('click', (e) => {
-        const targetId = link.getAttribute('href');
-        if (targetId && targetId.startsWith('#')) {
-          e.preventDefault();
-          document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
-          link.classList.add('active');
-          const target = document.querySelector(targetId);
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }
-      });
-    });
+   // ==========================================
+// TAB / PAGE SWITCHING (Show ONLY the clicked page)
+// ==========================================
+function switchPage(pageId) {
+  const hero = document.querySelector('.hero-wrap');
+  const products = document.getElementById('products');
+  const orders = document.getElementById('orders');
+  const mobileQuick = document.querySelector('.mobile-quick-nav');
+
+  // Remove old active highlights
+  document.querySelectorAll('.nav-links a, .mobile-bottom-nav a').forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === pageId) a.classList.add('active');
+  });
+
+  // Hide all main sections first
+  if (hero) hero.style.display = 'none';
+  if (products) products.style.display = 'none';
+  if (orders) orders.style.display = 'none';
+  if (mobileQuick) mobileQuick.style.display = 'none';
+
+  // Show ONLY the selected page
+  if (pageId === '#home') {
+    if (hero) hero.style.display = '';
+    if (products) products.style.display = '';
+    if (orders) orders.style.display = '';
+    if (mobileQuick) mobileQuick.style.display = '';
+  } else if (pageId === '#products') {
+    if (products) products.style.display = 'grid';
+  } else if (pageId === '#orders' || pageId === '#track') {
+    if (orders) orders.style.display = 'grid';
+    if (typeof loadLiveOrders === 'function') loadLiveOrders();
+  } else if (pageId === '#account') {
+    if (hero) hero.style.display = 'grid';
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Attach page switcher to desktop nav, mobile bottom nav, quick icons, and View All links
+document.querySelectorAll('.nav-links a, .mobile-bottom-nav a, .mobile-quick-nav a, .account-menu a').forEach(link => {
+  link.addEventListener('click', (e) => {
+    const targetId = link.getAttribute('href');
+    if (targetId && targetId.startsWith('#')) {
+      e.preventDefault();
+      switchPage(targetId);
+    }
+  });
+});
+
+// Start on Home view
+switchPage('#home');
   </script>
 
   <div id="auth-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#0f2e1f; z-index:99999; align-items:center; justify-content:center; flex-direction:column;">
