@@ -3,531 +3,1637 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Luitpar Premium Tea — Assam Heritage Marketplace</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Luitpar Premium Tea</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --cream: #faf7f2;
-      --forest: #1b3b2b;
-      --gold: #c59b5f;
+      --green-dark: #143d22;
+      --green-mid: #1e5631;
+      --green-leaf: #52a43c;
+      --green-soft: #eef5ea;
+      --gold: #f5b935;
+      --bg: #f6f8f4;
+      --white: #ffffff;
+      --text: #1b2e20;
+      --muted: #5c6e60;
+      --border: #dce5d8;
+      --shadow: 0 4px 14px rgba(20, 61, 34, 0.08);
+      --radius: 12px;
     }
-    body { font-family: 'Inter', sans-serif; background: var(--cream); color: #1f2937; }
-    .font-serif-brand { font-family: 'Playfair Display', serif; }
-    .brand-green { background-color: var(--forest); }
-    .brand-gold { color: var(--gold); }
-    .btn-buy { background-color: #1b3b2b; color: #fff; }
-    .btn-buy:hover { background-color: #132a1e; }
-    .btn-basket { background-color: #f3ede2; color: #1b3b2b; border: 1px solid #d9cbb6; }
-    .btn-basket:hover { background-color: #e8decd; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    section, aside, main, #home, #products, #orders, #track, #account, #payment { scroll-margin-top: 90px; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 0;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Top Announcement Bar */
+    .topbar {
+      background: var(--green-dark);
+      color: #fff;
+      font-size: 13px;
+      padding: 8px 20px;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 18px; }
+    .topbar-right span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Main Header */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-text strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      line-height: 1;
+      color: var(--green-dark);
+    }
+    .logo-text small {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-mid);
+      font-style: italic;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links a.active {
+      background: var(--green-dark);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .nav-links a:hover:not(.active) { color: var(--green-leaf); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: #f1f5ef;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      width: 200px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      width: 100%;
+      margin-left: 6px;
+    }
+    .view-basket-tab {
+      position: relative;
+      background: var(--green-dark);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .view-basket-tab:hover { background: var(--green-mid); }
+    .cart-badge {
+      background: var(--gold);
+      color: var(--green-dark);
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 19px;
+      height: 19px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+    .menu-toggle { display: none; background: none; border: none; font-size: 24px; color: var(--green-dark); }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+    }
+
+    /* Hero Section */
+    .hero-wrap {
+      display: grid;
+      grid-template-columns: 1fr 230px;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .hero-banner {
+      background: linear-gradient(90deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.45) 55%, rgba(0,0,0,0) 100%),
+                  url('hero-bg.jpg') center/cover no-repeat;
+      border-radius: var(--radius);
+      padding: 36px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 230px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-copy { max-width: 480px; z-index: 2; }
+    .hero-copy h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 46px;
+      line-height: 1.05;
+      color: var(--green-dark);
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+    .hero-copy .tagline {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--green-dark);
+      margin-bottom: 10px;
+    }
+    .hero-copy .sub-pill {
+      display: inline-block;
+      background: var(--green-dark);
+      color: #e8f5e1;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 20px;
+      padding: 4px 18px;
+      border-radius: 999px;
+    }
+    .account-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .account-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .account-head strong { display: block; font-size: 14px; }
+    .account-head small { font-size: 12px; color: var(--muted); }
+    .account-menu { list-style: none; margin-top: 10px; display: grid; gap: 8px; font-size: 13px; }
+    .account-menu a { display: flex; align-items: center; gap: 8px; color: var(--text); padding: 4px 2px; }
+    .account-menu a:hover { color: var(--green-leaf); }
+
+    /* Mobile Quick Icon Row */
+    .mobile-quick-nav {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .quick-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .quick-item span { display: block; font-size: 20px; margin-bottom: 4px; }
+
+    /* Main 3-Column Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 210px 1fr 230px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Sidebar Categories */
+    .sidebar-card {
+      background: var(--green-dark);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .sidebar-card h3 {
+      font-size: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-list { list-style: none; display: grid; gap: 6px; }
+    .cat-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #e6f2e2;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-btn.active, .cat-btn:hover {
+      background: var(--white);
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+    .trust-box {
+      background: var(--green-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 14px;
+      display: grid;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-dark);
+    }
+    .trust-item { display: flex; align-items: center; gap: 10px; }
+
+    /* Products Section */
+    .section-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      font-size: 18px;
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .view-all { font-size: 13px; font-weight: 600; color: #1d4ed8; }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .product-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .product-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .product-img {
+      height: 125px;
+      border-radius: 8px;
+      background: #f9fbf7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .product-img img { max-height: 115px; max-width: 100%; object-fit: contain; }
+    .product-title { font-size: 13px; font-weight: 600; min-height: 36px; line-height: 1.3; }
+    .seller-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      color: #6b4e16;
+      background: #fff7e0;
+      border: 1px solid #f0d796;
+      border-radius: 999px;
+      padding: 2px 7px;
+      margin: 4px 0 2px;
+      width: fit-content;
+    }
+    .product-price { font-size: 16px; font-weight: 700; color: var(--green-dark); margin: 2px 0; }
+    .product-rating { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .product-rating span { color: #eab308; }
+    .btn-outline {
+      width: 100%;
+      padding: 6px;
+      border: 1.5px solid var(--green-dark);
+      background: #fff;
+      color: var(--green-dark);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .btn-solid {
+      width: 100%;
+      padding: 7px;
+      border: none;
+      background: var(--green-dark);
+      color: #fff;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-outline:hover { background: var(--green-soft); }
+    .btn-solid:hover { background: var(--green-mid); }
+
+    /* Mode of Payment Page */
+    .payment-page {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto 24px;
+    }
+    .payment-page.active { display: block; }
+    .payment-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .pay-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .pay-option.selected {
+      border-color: var(--green-dark);
+      background: var(--green-soft);
+    }
+    .form-field {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+
+    /* Right Track & Promo Column */
+    .track-card {
+      background: var(--green-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .track-card h3 { font-size: 14px; margin-bottom: 10px; color: var(--green-dark); }
+    .track-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .track-truck-img { width: 100%; max-height: 90px; object-fit: contain; margin-top: 10px; display: block; }
+    .promo-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      position: relative;
+      background: #fff3c4;
+    }
+    .promo-card img { width: 100%; display: block; }
+    .promo-cta { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; }
+    .promo-cta a {
+      display: inline-block;
+      background: var(--green-dark);
+      color: #fff;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+
+    /* Bottom Order History & Stepper Row */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .status-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .status-delivered { background: #dcfce7; color: #166534; }
+    .status-processing { background: #fef3c7; color: #92400e; }
+    .status-shipped { background: #dbeafe; color: #1e40af; }
+
+    /* Tracker Stepper */
+    .stepper { display: flex; justify-content: space-between; position: relative; margin: 22px 0 18px; }
+    .stepper::before {
+      content: "";
+      position: absolute;
+      top: 13px;
+      left: 24px;
+      right: 24px;
+      height: 3px;
+      background: #dce5d8;
+      z-index: 0;
+    }
+    .step { position: relative; z-index: 1; text-align: center; font-size: 11px; width: 25%; }
+    .step-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #6b7280;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .step.done .step-circle { background: var(--green-mid); color: #fff; }
+    .track-note {
+      background: var(--green-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--green-dark);
+      font-weight: 500;
+    }
+
+    /* Mobile Floating "View Basket" Bar */
+    .mobile-basket-bar {
+      display: none;
+      position: fixed;
+      bottom: 62px;
+      left: 12px;
+      right: 12px;
+      z-index: 65;
+      background: var(--green-dark);
+      color: #fff;
+      border-radius: 12px;
+      padding: 11px 16px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 20px rgba(20, 61, 34, 0.35);
+      border: 1px solid rgba(245, 185, 53, 0.45);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .mobile-basket-bar .pill {
+      background: var(--gold);
+      color: var(--green-dark);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      padding: 8px 6px;
+      z-index: 60;
+      justify-content: space-around;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .mobile-bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); }
+    .mobile-bottom-nav a.active { color: var(--green-dark); font-weight: 700; }
+
+    /* Basket Drawer */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 80; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -380px;
+      width: 360px;
+      max-width: 94vw;
+      height: 100vh;
+      background: #fff;
+      z-index: 90;
+      transition: right 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      overscroll-behavior: contain;
+    }
+    .drawer.open { right: 0; }
+    .drawer-items { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: 14px 0; display: grid; gap: 10px; align-content: start; }
+    .cart-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      gap: 8px;
+    }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; background: var(--green-soft); padding: 3px 6px; border-radius: 6px; }
+    .qty-ctrl button { border: none; background: #fff; width: 22px; height: 22px; border-radius: 4px; font-weight: 700; color: var(--green-dark); }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .hero-wrap { grid-template-columns: 1fr; }
+      .account-card { display: none; }
+      .main-grid { grid-template-columns: 1fr; }
+      .sidebar-wrap { display: none; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .payment-grid { grid-template-columns: 1fr; }
+      .nav-links, .search-box { display: none; }
+      .menu-toggle { display: block; }
+    }
+    @media (max-width: 640px) {
+      body { padding-bottom: 120px; }
+      .topbar { font-size: 11px; padding: 6px 12px; }
+      .topbar-right { display: none; }
+      .hero-banner { padding: 24px 18px; min-height: 165px; }
+      .hero-copy h1 { font-size: 30px; }
+      .hero-copy .tagline { font-size: 14px; }
+      .hero-copy .sub-pill { font-size: 14px; }
+      .mobile-quick-nav { display: grid; }
+      .mobile-bottom-nav { display: flex; }
+      .promo-card { display: none; }
+    }
   </style>
 </head>
-<body class="min-h-screen pb-24 lg:pb-10">
+<body>
 
-  <!-- TOP HEADER -->
-  <header class="bg-white/95 backdrop-blur border-b border-stone-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="showView('shop')">
-        <div class="w-9 h-9 rounded-full brand-green text-amber-300 flex items-center justify-center font-bold text-lg">🍃</div>
-        <div>
-          <div class="font-serif-brand text-lg font-bold text-emerald-950 leading-none">Luitpar Premium Tea</div>
-          <div class="text-[10px] text-stone-500 tracking-wide">Goalpara, Assam · Multi-Seller Ready</div>
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>Free Delivery on orders above ₹499</div>
+      <div class="topbar-right">
+        <span>👤 Welcome, <span class="dynamic-user-name">Guest</span></span>
+        <a href="javascript:void(0)" onclick="handleLogout()" style="color: #ffffff; cursor: pointer; text-decoration: none;">↪ Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <button class="menu-toggle" aria-label="Menu">☰</button>
+      <a href="#home" class="logo">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+          <path d="M32 54C32 54 12 40 12 22C24 22 32 32 32 32C32 32 40 22 52 22C52 40 32 54 32 54Z" fill="#52a43c"/>
+          <path d="M32 42C32 42 22 24 32 8C42 24 32 42 32 42Z" fill="#1e5631"/>
+        </svg>
+        <div class="logo-text">
+          <strong>Luitpar</strong>
+          <small>Premium Tea</small>
         </div>
-      </div>
+      </a>
 
-      <div class="hidden md:flex items-center flex-1 max-w-md mx-4">
-        <input id="search-input" type="text" oninput="renderProducts()" placeholder="Search Assam CTC, Elaichi, Orthodox..." class="w-full px-4 py-2 rounded-full bg-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-900/20" />
-      </div>
+      <nav class="nav-links">
+        <a href="#home" class="active">Home</a>
+        <a href="#products">Shop</a>
+        <a href="#orders">My Orders</a>
+        <a href="#track">Track Order</a>
+        <a href="#account">My Account</a>
+        <a href="#track">Support</a>
+      </nav>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- VIEW BASKET TAB (Desktop & Header) -->
-        <button id="header-basket-btn" onclick="openBasketDrawer()" class="flex items-center gap-2 px-4 py-2 rounded-full brand-green text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition">
-          <span>🧺</span>
-          <span>View Basket</span>
-          <span id="header-basket-count" class="bg-amber-400 text-emerald-950 text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+      <div class="header-actions">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="searchInput" placeholder="Search tea..." />
+        </div>
+        <!-- VIEW BASKET TAB -->
+        <button class="view-basket-tab" id="openCartBtn" aria-label="View Basket">
+          <span>🧺 View Basket</span>
+          <span class="cart-badge" id="cartCount">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTAINER -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-
-    <!-- ============================================================ -->
-    <!-- VIEW 1: STOREFRONT (Concept 1 Desktop + Concept 3 Mobile) -->
-    <!-- ============================================================ -->
-    <section id="view-shop" class="space-y-6">
-      <!-- Hero Banner -->
-      <div class="rounded-3xl brand-green text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
-        <div class="space-y-1.5 max-w-xl">
-          <span class="inline-block text-[11px] font-semibold tracking-wider uppercase text-amber-300">Fresh from Assam's Fertile Soil</span>
-          <h1 class="font-serif-brand text-2xl sm:text-3xl font-bold leading-tight">Handpicked Assam Teas, Direct from Source</h1>
-          <p class="text-xs sm:text-sm text-emerald-100/90">Click <strong>Buy Now</strong> on any single tea to jump straight to payment, or add multiple teas and open the <strong>View Basket</strong> tab.</p>
-        </div>
-        <div class="flex flex-wrap gap-2 text-xs">
-          <button onclick="setCategory('All')" class="cat-pill px-3.5 py-1.5 rounded-full bg-amber-400 text-emerald-950 font-bold">All Teas</button>
-          <button onclick="setCategory('Assam Tea')" class="cat-pill px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-medium">Assam CTC</button>
-          <button onclick="setCategory('Elaichi')" class="cat-pill px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-medium">Elaichi</button>
+  <main class="container" id="home">
+    <!-- Hero + My Account -->
+    <section class="hero-wrap">
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <h1>Luitpar<br/>Premium Tea</h1>
+          <div class="tagline">Pure • Fresh • Healthy</div>
+          <div class="sub-pill">Taste the Tradition...</div>
         </div>
       </div>
 
-      <!-- Product Grid -->
-      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <aside class="account-card" id="account">
+        <div class="account-head">
+          <div class="avatar"><span class="dynamic-user-initials">GU</span></div>
+          <div>
+            <strong>My Account</strong>
+            <small><span class="dynamic-user-name">Guest</span></small>
+          </div>
+        </div>
+        <ul class="account-menu">
+          <li><a href="#orders">📦 My Orders</a></li>
+          <li><a href="#orders">📍 My Addresses</a></li>
+          <li><a href="#products">♡ Wishlist</a></li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- Mobile Quick Icon Bar -->
+    <div class="mobile-quick-nav">
+      <a href="#products" class="quick-item"><span>🛍️</span>Shop</a>
+      <a href="#orders" class="quick-item"><span>📦</span>My Orders</a>
+      <a href="#track" class="quick-item"><span>📍</span>Track Order</a>
+      <a href="#account" class="quick-item"><span>👤</span>My Account</a>
+    </div>
+
+    <!-- Main 3-Column Store Area -->
+    <section class="main-grid" id="products">
+      <!-- Left Categories -->
+      <div class="sidebar-wrap">
+        <div class="sidebar-card">
+          <h3>🍃 Shop by Category</h3>
+          <ul class="cat-list">
+            <li><button class="cat-btn active" data-cat="All">All Products</button></li>
+            <li><button class="cat-btn" data-cat="CTC Tea">CTC Tea</button></li>
+            <li><button class="cat-btn" data-cat="Green Tea">Green Tea</button></li>
+            <li><button class="cat-btn" data-cat="Masala Tea">Masala Tea</button></li>
+            <li><button class="cat-btn" data-cat="Premium Blend">Premium Blend</button></li>
+          </ul>
+        </div>
+        <div class="trust-box">
+          <div class="trust-item">🍃 100% Pure Assam Tea</div>
+          <div class="trust-item">🛡️ Quality Guaranteed</div>
+          <div class="trust-item">🚚 Fast Delivery</div>
+        </div>
+      </div>
+
+      <!-- Center Products -->
+      <div class="section-card">
+        <div class="section-head">
+          <h2>🍃 Our Products</h2>
+          <a href="#products" class="view-all" id="resetFilter">View All →</a>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+
+      <!-- Right Track & Promo -->
+      <aside id="track">
+        <div class="track-card">
+          <h3>Track Your Order</h3>
+          <input type="text" class="track-input" id="orderRefInput" placeholder="Enter Order No. (e.g. ORD1234)" />
+          <button class="btn-solid" id="trackBtn">Track Order →</button>
+
+          <!-- UPI Verification Box (appears after order placed) -->
+          <div id="upi-payment-box" style="display:none; border:1px solid #0f3d1e; border-radius:10px; padding:14px; margin-top:14px; background:#f4f9f5; text-align:left;">
+            <h4 style="margin:0 0 8px 0; color:#0f3d1e;">Complete Payment via UPI</h4>
+            <p style="margin:4px 0; font-size:13px;">Order ID: <strong id="pay-order-id"></strong></p>
+            <p style="margin:4px 0; font-size:13px;">Amount: <strong>₹<span id="pay-amount"></span></strong></p>
+            <img id="upi-qr-img" src="" alt="UPI QR" style="display:none; width:160px; height:160px; margin:10px auto; border:1px solid #dce5d8; border-radius:8px; background:#fff; padding:4px;" />
+            <div style="background:#fff; padding:8px 10px; border-radius:6px; border:1px dashed #0f3d1e; margin:10px 0;">
+              <span style="font-size:11px; color:#555;">Slice UPI ID:</span><br>
+              <strong id="merchant-upi-id" style="font-size:13px; color:#0f3d1e;">s1026906652084422@slc</strong>
+              <button type="button" onclick="copyUpiId()" style="margin-left:6px; padding:2px 8px; cursor:pointer; font-size:11px;">Copy</button>
+            </div>
+            <a id="upi-deep-link" href="#" style="display:block; text-align:center; background:#0f3d1e; color:#fff; padding:8px 10px; border-radius:6px; text-decoration:none; font-size:12px; margin-bottom:10px;">
+              Open UPI App (GPay / PhonePe / Paytm)
+            </a>
+            <label for="utr-input" style="display:block; font-weight:bold; font-size:12px; margin-bottom:6px;">
+              Enter 12-digit UTR / Ref No. after paying:
+            </label>
+            <input id="utr-input" type="text" placeholder="e.g. 436123456789" maxlength="22" style="width:100%; padding:8px; border:1px solid #aaa; border-radius:6px;">
+            <button type="button" id="submit-utr-btn" onclick="handleUtrSubmit()" style="width:100%; padding:8px 12px; background:#0f3d1e; color:#fff; border:none; border-radius:6px; cursor:pointer; margin-top:8px; font-weight:bold;">
+              Submit UTR for Verification
+            </button>
+            <p id="utr-status-msg" style="margin:8px 0 0 0; font-size:12px;"></p>
+          </div>
+
+          <img src="delivery-truck.png" alt="Fast Delivery Truck" class="track-truck-img" />
+        </div>
+        <div class="promo-card">
+          <img src="promo-cup.jpg" alt="Good Tea Good Mood" />
+          <div class="promo-cta">
+            <a href="#products">Shop Now →</a>
+          </div>
+        </div>
+      </aside>
     </section>
 
     <!-- ============================================================ -->
-    <!-- VIEW 2: MODE OF PAYMENT & CHECKOUT PAGE -->
-    <!-- (Opens directly on "Buy Now" OR from "View Basket") -->
+    <!-- MODE OF PAYMENT PAGE (Opens on "Buy Now" OR from "View Basket") -->
     <!-- ============================================================ -->
-    <section id="view-checkout" class="hidden max-w-4xl mx-auto space-y-5">
-      <div class="flex items-center justify-between">
-        <button onclick="showView('shop')" class="text-sm font-semibold text-emerald-900 hover:underline">← Back to Shop</button>
-        <span id="checkout-mode-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900">Express Buy Now</span>
+    <section id="payment" class="payment-page">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <button type="button" onclick="switchPage('#home')" style="background:none; border:none; color:var(--green-dark); font-weight:700; font-size:14px;">← Back to Shop</button>
+        <span id="checkout-mode-badge" class="status-pill status-processing">Express Buy Now</span>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <!-- Left: Customer Details + Mode of Payment -->
-        <div class="lg:col-span-3 space-y-5">
-          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-4 shadow-sm">
-            <h2 class="text-lg font-bold text-emerald-950">1. Delivery Details</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+      <div class="payment-grid">
+        <!-- Left: Delivery + Mode of Payment -->
+        <div class="section-card">
+          <h2 style="font-size:17px; color:var(--green-dark); margin-bottom:12px;">1. Delivery Details</h2>
+          <input id="pm-name" type="text" class="form-field" placeholder="Full Name *" />
+          <input id="pm-phone" type="tel" class="form-field" placeholder="Mobile Number (10 digits) *" />
+          <textarea id="pm-address" rows="2" class="form-field" placeholder="Full Delivery Address (House, Street, City, PIN) *"></textarea>
+          <select id="pm-state" class="form-field" onchange="renderPaymentSummary()">
+            <option value="Assam" selected>Assam (CGST 2.5% + SGST 2.5%)</option>
+            <option value="Other">Outside Assam (IGST 5%)</option>
+          </select>
+
+          <h2 style="font-size:17px; color:var(--green-dark); margin:16px 0 10px;">2. Select Mode of Payment</h2>
+
+          <label class="pay-option selected" id="opt-upi" onclick="selectPayMode('UPI')">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input type="radio" name="pay_mode" value="UPI" checked />
               <div>
-                <label class="block text-xs font-semibold text-stone-600 mb-1">Full Name *</label>
-                <input id="cx-name" type="text" required placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-900/20" />
+                <strong style="font-size:14px; display:block;">UPI / QR Code (Zero Fee)</strong>
+                <small style="color:var(--muted);">GPay, PhonePe, Paytm, Slice, BHIM</small>
               </div>
+            </div>
+            <span class="status-pill status-delivered">Recommended</span>
+          </label>
+
+          <label class="pay-option" id="opt-cod" onclick="selectPayMode('COD')">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input type="radio" name="pay_mode" value="COD" />
               <div>
-                <label class="block text-xs font-semibold text-stone-600 mb-1">Mobile Number *</label>
-                <input id="cx-phone" type="tel" required placeholder="10-digit mobile number" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-900/20" />
+                <strong style="font-size:14px; display:block;">Cash on Delivery (COD)</strong>
+                <small style="color:var(--muted);">Pay cash when your tea parcel arrives</small>
               </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-stone-600 mb-1">Full Delivery Address *</label>
-                <textarea id="cx-address" rows="2" required placeholder="House/Street, City, PIN code" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-900/20"></textarea>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-stone-600 mb-1">State (for GST calculation) *</label>
-                <select id="cx-state" onchange="renderCheckoutSummary()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-900/20">
-                  <option value="Assam" selected>Assam (CGST 2.5% + SGST 2.5%)</option>
-                  <option value="Outside Assam">Outside Assam (IGST 5%)</option>
-                </select>
-              </div>
+            </div>
+          </label>
+
+          <div id="pm-upi-box" style="background:var(--green-soft); border:1px solid var(--border); border-radius:10px; padding:14px; text-align:center; margin-bottom:14px;">
+            <p style="font-size:12px; color:var(--muted); margin-bottom:6px;">Scan QR or pay to UPI ID:</p>
+            <div style="display:inline-flex; align-items:center; gap:8px; background:#fff; padding:6px 12px; border-radius:6px; border:1px dashed var(--green-dark); font-size:13px; font-weight:700;">
+              <span>s1026906652084422@slc</span>
+              <button type="button" onclick="copyUpiId()" style="font-size:11px; padding:2px 8px; border:1px solid var(--border); border-radius:4px; background:#f8faf8;">Copy</button>
+            </div>
+            <img id="pm-qr-img" src="" alt="UPI QR Code" style="display:block; width:170px; height:170px; margin:10px auto; border-radius:8px; border:1px solid var(--border); background:#fff; padding:6px;" />
+            <a id="pm-upi-link" href="#" style="display:inline-block; background:var(--green-dark); color:#fff; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:600; margin-bottom:10px;">
+              Open UPI App
+            </a>
+            <div style="text-align:left;">
+              <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">UTR / Transaction Ref No. (after paying)</label>
+              <input id="pm-utr" type="text" class="form-field" style="margin-bottom:0;" placeholder="e.g. 436123456789" />
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-4 shadow-sm">
-            <h2 class="text-lg font-bold text-emerald-950">2. Mode of Payment</h2>
-
-            <div class="space-y-2.5 text-sm">
-              <label class="flex items-center justify-between p-3.5 rounded-xl border-2 border-emerald-900 bg-emerald-50/40 cursor-pointer">
-                <span class="flex items-center gap-3">
-                  <input type="radio" name="pay_mode" value="UPI" checked onchange="togglePaymentDetails('UPI')" class="accent-emerald-900 w-4 h-4" />
-                  <span>
-                    <strong class="block text-stone-900">UPI / QR Code (Recommended)</strong>
-                    <span class="text-xs text-stone-500">PhonePe, Google Pay, Paytm, Slice, BHIM</span>
-                  </span>
-                </span>
-                <span class="text-xs font-bold text-emerald-800">Instant</span>
-              </label>
-
-              <label class="flex items-center justify-between p-3.5 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer">
-                <span class="flex items-center gap-3">
-                  <input type="radio" name="pay_mode" value="COD" onchange="togglePaymentDetails('COD')" class="accent-emerald-900 w-4 h-4" />
-                  <span>
-                    <strong class="block text-stone-900">Cash on Delivery (COD)</strong>
-                    <span class="text-xs text-stone-500">Pay cash when your tea parcel arrives</span>
-                  </span>
-                </span>
-              </label>
-            </div>
-
-            <!-- UPI Box -->
-            <div id="upi-details-box" class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3 text-center">
-              <div class="text-xs font-semibold text-stone-600">Pay via any UPI app to:</div>
-              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-stone-200 font-mono text-sm font-bold text-emerald-950">
-                <span>s1026906652084422@slc</span>
-                <button type="button" onclick="navigator.clipboard.writeText('s1026906652084422@slc'); showToast('UPI ID copied!')" class="text-xs text-blue-600 hover:underline">Copy</button>
-              </div>
-              <img id="upi-qr-img" src="" alt="UPI QR Code" class="mx-auto w-40 h-40 rounded-xl border border-stone-200 bg-white p-2" />
-              <div class="text-left">
-                <label class="block text-xs font-semibold text-stone-600 mb-1">UTR / Transaction Reference Number (after paying)</label>
-                <input id="cx-utr" type="text" placeholder="e.g. 432156789012" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-900/20" />
-              </div>
-            </div>
-
-            <button id="place-order-btn" onclick="placeOrder()" class="w-full py-3.5 rounded-xl brand-green text-white text-sm font-bold shadow-md hover:opacity-95 transition">
-              Confirm &amp; Place Order
-            </button>
-          </div>
+          <button type="button" id="confirm-pay-btn" class="btn-solid" style="padding:12px; font-size:14px;" onclick="confirmPaymentOrder()">
+            Confirm &amp; Place Order
+          </button>
+          <p id="pm-msg" style="font-size:13px; margin-top:8px; text-align:center;"></p>
         </div>
 
         <!-- Right: Order Summary -->
-        <div class="lg:col-span-2">
-          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-4 shadow-sm sticky top-20">
-            <h2 class="text-base font-bold text-emerald-950 border-b border-stone-100 pb-2">Order Summary</h2>
-            <div id="checkout-items-list" class="space-y-3 max-h-64 overflow-y-auto pr-1"></div>
-            <div class="border-t border-stone-100 pt-3 space-y-1.5 text-sm">
-              <div class="flex justify-between text-stone-600"><span>Subtotal</span><span id="co-subtotal">₹0.00</span></div>
-              <div id="co-gst-rows" class="space-y-1 text-stone-600 text-xs"></div>
-              <div class="flex justify-between text-stone-600"><span>Delivery</span><span class="text-emerald-700 font-semibold">FREE</span></div>
-              <div class="flex justify-between text-base font-extrabold text-emerald-950 pt-2 border-t border-stone-200">
-                <span>Grand Total</span>
-                <span id="co-grand-total">₹0.00</span>
-              </div>
+        <div class="section-card">
+          <h2 style="font-size:17px; color:var(--green-dark); margin-bottom:12px;">Order Summary</h2>
+          <div id="pm-items-list" style="display:grid; gap:10px; margin-bottom:12px;"></div>
+          <div style="border-top:1px solid var(--border); padding-top:10px; font-size:13px; display:grid; gap:6px;">
+            <div style="display:flex; justify-content:space-between;"><span>Subtotal</span><span id="pm-subtotal">₹0.00</span></div>
+            <div id="pm-gst-rows" style="display:grid; gap:4px; color:var(--muted); font-size:12px;"></div>
+            <div style="display:flex; justify-content:space-between;"><span>Delivery</span><span style="color:var(--green-leaf); font-weight:600;">FREE</span></div>
+            <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:700; color:var(--green-dark); border-top:1px solid var(--border); padding-top:8px; margin-top:4px;">
+              <span>Grand Total</span>
+              <span id="pm-grand-total">₹0.00</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================ -->
-    <!-- VIEW 3: ORDER CONFIRMATION -->
-    <!-- ============================================================ -->
-    <section id="view-success" class="hidden max-w-lg mx-auto bg-white rounded-3xl border border-stone-200 p-8 text-center space-y-4 shadow-sm">
-      <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl">✓</div>
-      <h2 class="font-serif-brand text-2xl font-bold text-emerald-950">Order Received!</h2>
-      <p class="text-sm text-stone-600">Thank you for shopping with Luitpar Premium Tea. Your order reference is:</p>
-      <div id="success-order-ref" class="text-xl font-mono font-extrabold text-emerald-900 bg-emerald-50 border border-emerald-200 py-2 px-4 rounded-xl inline-block"></div>
-      <p class="text-xs text-stone-500">We will process and dispatch your tea shortly.</p>
-      <button onclick="showView('shop')" class="px-6 py-2.5 rounded-full brand-green text-white text-sm font-bold">Continue Shopping</button>
+    <!-- Bottom Order History & Stepper -->
+    <section class="bottom-grid" id="orders">
+      <div class="section-card">
+        <div class="section-head">
+          <h2>🕒 Your Order History</h2>
+          <a href="#orders" class="view-all" onclick="loadLiveOrders()">Refresh →</a>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Order No.</th>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="orderTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <h2>📍 Track Your Order</h2>
+          <span style="font-size:12px;color:var(--muted);" id="trackedIdLabel">-</span>
+        </div>
+        <div class="stepper" id="stepper">
+          <div class="step"><div class="step-circle">✓</div><div>Order Placed</div><small>Step 1</small></div>
+          <div class="step"><div class="step-circle">✓</div><div>Packed</div><small>Step 2</small></div>
+          <div class="step"><div class="step-circle">✓</div><div>Shipped</div><small>Step 3</small></div>
+          <div class="step"><div class="step-circle">✓</div><div>Delivered</div><small>Step 4</small></div>
+        </div>
+        <div class="track-note" id="trackNote">
+          Enter an Order No. above or click "View Details" from your Order History to track live status.
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- ============================================================ -->
-  <!-- VIEW BASKET DRAWER (For multiple different items) -->
-  <!-- ============================================================ -->
-  <div id="basket-overlay" onclick="closeBasketDrawer()" class="hidden fixed inset-0 bg-black/40 z-40"></div>
-  <aside id="basket-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
-    <div class="p-5 border-b border-stone-200 flex items-center justify-between brand-green text-white">
-      <div>
-        <h2 class="text-lg font-bold">Your Tea Basket</h2>
-        <p id="drawer-subtitle" class="text-xs text-emerald-100">0 items selected</p>
-      </div>
-      <button onclick="closeBasketDrawer()" class="text-2xl leading-none px-2 hover:text-amber-300">&times;</button>
+  <!-- Mobile Floating "View Basket" Bar -->
+  <button type="button" class="mobile-basket-bar" id="mobileBasketBar" onclick="openCart()">
+    <span id="mobileBasketText">🧺 1 Item · ₹0</span>
+    <span class="pill">View Basket →</span>
+  </button>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav">
+    <a href="#home" class="active"><span>🏠</span>Home</a>
+    <a href="#orders"><span>📦</span>Orders</a>
+    <a href="#track"><span>📍</span>Track</a>
+    <a href="#account"><span>👤</span>Account</a>
+    <a href="#products"><span>⋯</span>More</a>
+  </nav>
+
+  <!-- Basket Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="drawer" id="cartDrawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3>🧺 Your Basket</h3>
+      <button id="closeCartBtn" style="border:none;background:none;font-size:20px;">✕</button>
     </div>
+    <div class="drawer-items" id="cartItems"></div>
+    <div style="border-top:1px solid var(--border);padding-top:12px;">
+      <div id="gst-summary-box" style="font-size:13px; padding:4px 0 10px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <span>Subtotal</span>
+          <span id="cartSubtotal">₹0.00</span>
+        </div>
+        <div id="gst-cgst-row" style="display:flex; justify-content:space-between; margin-bottom:4px; color:#555; font-size:12px;">
+          <span>CGST (2.5%)</span>
+          <span id="cartCgst">₹0.00</span>
+        </div>
+        <div id="gst-sgst-row" style="display:flex; justify-content:space-between; margin-bottom:4px; color:#555; font-size:12px;">
+          <span>SGST (2.5%)</span>
+          <span id="cartSgst">₹0.00</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-top:6px;border-top:1px dashed var(--border);padding-top:6px;">
+          <span>Total (incl. 5% GST)</span>
+          <span id="cartTotal">₹0.00</span>
+        </div>
+      </div>
 
-    <div id="basket-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
-
-    <div class="p-5 border-t border-stone-200 bg-stone-50 space-y-3">
-      <div class="flex justify-between text-sm font-semibold text-stone-700">
-        <span>Subtotal</span>
-        <span id="drawer-subtotal">₹0.00</span>
-      </div>
-      <div class="flex justify-between text-xs text-stone-500">
-        <span>Est. GST (5%)</span>
-        <span id="drawer-gst">₹0.00</span>
-      </div>
-      <div class="flex justify-between text-base font-extrabold text-emerald-950 pt-1 border-t border-stone-200">
-        <span>Total</span>
-        <span id="drawer-total">₹0.00</span>
-      </div>
-      <button onclick="proceedFromBasket()" class="w-full py-3 rounded-xl brand-green text-white text-sm font-bold shadow hover:opacity-95">
+      <button type="button" class="btn-solid" style="padding:11px;font-size:14px;width:100%;" onclick="openPaymentFromBasket()">
         Proceed to Mode of Payment →
       </button>
     </div>
-  </aside>
-
-  <!-- MOBILE FLOATING "VIEW BASKET" BAR (Appears when basket has items) -->
-  <div id="mobile-basket-bar" class="hidden fixed bottom-4 left-4 right-4 z-30 lg:hidden">
-    <button onclick="openBasketDrawer()" class="w-full flex items-center justify-between px-5 py-3.5 rounded-2xl brand-green text-white shadow-xl border border-amber-400/40">
-      <span class="flex items-center gap-2 text-sm font-bold">
-        <span>🧺</span>
-        <span id="mobile-bar-text">1 Item · ₹0</span>
-      </span>
-      <span class="text-xs font-bold bg-amber-400 text-emerald-950 px-3 py-1 rounded-full">View Basket →</span>
-    </button>
   </div>
 
-  <!-- TOAST -->
-  <div id="toast" class="hidden fixed bottom-20 right-5 z-50 bg-stone-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <!-- Auth Overlay (Logout / Login / Sign Up / Forgot / Reset) -->
+  <div id="auth-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#0f2e1f; z-index:99999; align-items:center; justify-content:center; flex-direction:column;">
+    <div id="logout-confirm-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:320px; text-align:center; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+      <h3 id="logout-confirm-title" style="margin-top:0; color:#14452f;">Are you sure to Logout?</h3>
+      <p id="logout-confirm-msg" style="font-size:14px; color:#555; margin-bottom:20px;"></p>
+      <div id="logout-confirm-buttons">
+        <button onclick="confirmLogout()" style="background:#14452f; color:#fff; padding:10px 22px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; margin-right:8px;">Confirm</button>
+        <button onclick="closeLogoutPopup()" style="background:#eee; color:#333; padding:10px 22px; border:none; border-radius:6px; cursor:pointer;">Cancel</button>
+      </div>
+    </div>
+
+    <div id="login-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+      <h2 style="margin-top:0; color:#14452f; text-align:center;">Luitpar Premium Tea</h2>
+      <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Login to Your Account</p>
+      <input id="li-email" type="text" placeholder="Mobile Number or Email ID" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:6px;" />
+      <input id="li-pass" type="password" placeholder="Password" style="width:100%; padding:10px; margin-bottom:8px; border:1px solid #ccc; border-radius:6px;" />
+      <p style="text-align:right; margin-bottom:12px;">
+        <a href="javascript:void(0)" onclick="showForgotBox()" style="font-size:12px; color:#14452f; text-decoration:underline;">Forgot Password?</a>
+      </p>
+      <button onclick="handleCustomerLogin()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Login</button>
+      <button onclick="closeAuthOverlay()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Store</button>
+      <p style="font-size:13px; text-align:center; margin-top:12px;">New customer? <a href="javascript:void(0)" onclick="showSignupBox()" style="color:#14452f; font-weight:bold; text-decoration:underline;">Create Account</a></p>
+      <p id="li-msg" style="font-size:13px; margin-top:8px; text-align:center;"></p>
+    </div>
+
+    <div id="signup-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+      <h2 style="margin-top:0; color:#14452f; text-align:center;">Luitpar Premium Tea</h2>
+      <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Create Customer Account</p>
+      <input id="su-name" type="text" placeholder="Full Name" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:6px;" />
+      <input id="su-phone" type="tel" placeholder="Mobile Number (10 digits)" maxlength="10" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:6px;" />
+      <input id="su-email" type="email" placeholder="Email ID" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:6px;" />
+      <input id="su-pass" type="password" placeholder="Create Password (min 6 chars)" style="width:100%; padding:10px; margin-bottom:14px; border:1px solid #ccc; border-radius:6px;" />
+      <button onclick="handleCustomerSignup()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Sign Up</button>
+      <button onclick="closeAuthOverlay()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Store</button>
+      <p style="font-size:13px; text-align:center; margin-top:12px;">Already have an account? <a href="javascript:void(0)" onclick="showLoginBox()" style="color:#14452f; font-weight:bold; text-decoration:underline;">Login</a></p>
+      <p id="su-msg" style="font-size:13px; margin-top:8px; text-align:center;"></p>
+    </div>
+
+    <div id="forgot-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+      <h2 style="margin-top:0; color:#14452f; text-align:center;">Reset Password</h2>
+      <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Enter your registered Email ID</p>
+      <input id="fp-email" type="email" placeholder="Registered Email ID" style="width:100%; padding:10px; margin-bottom:14px; border:1px solid #ccc; border-radius:6px;" />
+      <button onclick="handleForgotPassword()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Send Reset Link</button>
+      <button onclick="showLoginBox()" style="width:100%; background:#eee; color:#333; padding:9px; border:none; border-radius:6px; cursor:pointer; margin-top:8px;">Back to Login</button>
+      <p id="fp-msg" style="font-size:13px; margin-top:10px; text-align:center;"></p>
+    </div>
+
+    <div id="reset-pass-box" style="display:none; background:#fff; padding:28px; border-radius:12px; width:340px; box-shadow:0 12px 32px rgba(0,0,0,0.4);">
+      <h2 style="margin-top:0; color:#14452f; text-align:center;">New Password</h2>
+      <p style="text-align:center; color:#666; font-size:13px; margin-top:4px; margin-bottom:16px;">Enter your new password</p>
+      <input id="rp-pass" type="password" placeholder="New Password (min 6 chars)" style="width:100%; padding:10px; margin-bottom:14px; border:1px solid #ccc; border-radius:6px;" />
+      <button onclick="handleUpdateNewPassword()" style="width:100%; background:#14452f; color:#fff; padding:11px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Update Password</button>
+      <p id="rp-msg" style="font-size:13px; margin-top:10px; text-align:center;"></p>
+    </div>
+  </div>
 
   <script>
     const SUPABASE_URL = 'https://uqfkpcgbmhnbprnnncep.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_30QtILbD-3RwFDVImJ32WQ_4OJoW2wp';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const UPI_ID = 's1026906652084422@slc';
+    const MERCHANT_UPI = 's1026906652084422@slc';
+    const MERCHANT_NAME = 'LUITPAR Enterprises';
+    const SELLER_STATE = 'Assam';
+    const GST_RATE = 0.05;
 
-    let products = [];
-    let basket = []; // Multiple different items
-    let activeCheckoutItems = []; // Either 1 item (Buy Now) OR full basket
+    let products = [
+      { id: 1, name: "Luitpar Premium Tea (100g)", category: "CTC Tea", price: 99, rating: "4.8 (1.2k)", seller_name: "Luitpar Enterprises" },
+      { id: 2, name: "Luitpar Premium Tea (250g)", category: "CTC Tea", price: 199, rating: "4.8 (1.2k)", seller_name: "Luitpar Enterprises" },
+      { id: 3, name: "Luitpar Premium Tea (500g)", category: "Premium Blend", price: 349, rating: "4.8 (1.2k)", seller_name: "Luitpar Enterprises" },
+      { id: 4, name: "Luitpar Premium Tea (1kg)", category: "Premium Blend", price: 599, rating: "4.8 (1.2k)", seller_name: "Luitpar Enterprises" },
+      { id: 5, name: "Assam Green Tea (100g)", category: "Green Tea", price: 149, rating: "4.7 (420)", seller_name: "Luitpar Enterprises" },
+      { id: 6, name: "Luitpar Masala Tea (250g)", category: "Masala Tea", price: 229, rating: "4.9 (680)", seller_name: "Luitpar Enterprises" }
+    ];
+
+    let cart = [];
+    let activeCheckoutItems = [];
     let isBuyNowMode = false;
-    let selectedCategory = 'All';
+    let activeOrderId = null;
+    let activeCat = "All";
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(window._tt);
-      window._tt = setTimeout(() => t.classList.add('hidden'), 2600);
-    }
+    const productGrid = document.getElementById("productGrid");
+    const searchInput = document.getElementById("searchInput");
 
-    function showView(name) {
-      ['shop', 'checkout', 'success'].forEach(v => {
-        document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function setCategory(cat) {
-      selectedCategory = cat;
-      document.querySelectorAll('.cat-pill').forEach(btn => {
-        const active = btn.textContent.toLowerCase().includes(cat.toLowerCase()) || (cat === 'All' && btn.textContent.includes('All'));
-        btn.className = active
-          ? 'cat-pill px-3.5 py-1.5 rounded-full bg-amber-400 text-emerald-950 font-bold'
-          : 'cat-pill px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-medium';
-      });
-      renderProducts();
-    }
-
-    async function loadProducts() {
+    async function loadLiveProducts() {
       const { data, error } = await supabaseClient.from('products').select('*').order('id', { ascending: false });
-      if (!error && Array.isArray(data) && data.length) {
-        products = data;
-      } else {
-        products = [
-          { id: 1, name: "Parry's Jwala", weight: "250g", category: "Assam Tea", price: 75, seller_name: "Luitpar Enterprises" },
-          { id: 2, name: "Parry's ELAICHI TEA", weight: "250g", category: "Elaichi", price: 100, seller_name: "Luitpar Enterprises" },
-          { id: 3, name: "Parry's DECKIAJULI PREMIUM TEA", weight: "250g", category: "Assam Tea", price: 140, seller_name: "Luitpar Enterprises" }
-        ];
+      if (!error && Array.isArray(data) && data.length > 0) {
+        products = data.map(p => ({
+          id: p.id,
+          name: p.weight ? `${p.name} (${p.weight})` : p.name,
+          category: p.category || "Assam Tea",
+          price: Number(p.price || 0),
+          rating: p.rating || "4.8 (Verified)",
+          image_url: p.image_url || p.image || "",
+          seller_name: p.seller_name || "Luitpar Enterprises"
+        }));
       }
       renderProducts();
     }
 
     function renderProducts() {
-      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-      const filtered = products.filter(p => {
-        const matchCat = selectedCategory === 'All' || (p.category || '').toLowerCase().includes(selectedCategory.toLowerCase()) || (p.name || '').toLowerCase().includes(selectedCategory.toLowerCase());
-        const matchQ = !q || (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
+      const q = (searchInput.value || "").toLowerCase();
+      const filtered = products.filter(p =>
+        (activeCat === "All" || (p.category || "").toLowerCase().includes(activeCat.toLowerCase()) || (p.name || "").toLowerCase().includes(activeCat.toLowerCase())) &&
+        (p.name || "").toLowerCase().includes(q)
+      );
 
-      const grid = document.getElementById('products-grid');
-      grid.innerHTML = filtered.map(p => {
-        const img = p.image_url || p.image || '';
-        const seller = p.seller_name || 'Luitpar Enterprises';
-        const thumb = img
-          ? `<img src="${img}" alt="${p.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" class="w-full h-48 object-cover rounded-2xl border border-stone-100" /><div style="display:none" class="w-full h-48 rounded-2xl bg-emerald-50 items-center justify-center text-5xl">🍵</div>`
-          : `<div class="w-full h-48 rounded-2xl bg-emerald-50 flex items-center justify-center text-5xl">🍵</div>`;
-
+      productGrid.innerHTML = filtered.map(p => {
+        const imgTag = p.image_url
+          ? `<img src="${p.image_url}" alt="${p.name}" onerror="this.src='pouch.png'" />`
+          : `<img src="pouch.png" alt="${p.name}" />`;
         return `
-          <div class="bg-white rounded-3xl border border-stone-200 p-4 flex flex-col gap-3 shadow-sm hover:shadow-md transition">
-            ${thumb}
-            <div class="space-y-1 flex-1">
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="font-bold text-stone-900 text-base leading-snug">${p.name}</h3>
-                <span class="text-lg font-extrabold text-emerald-950 shrink-0">₹${Number(p.price || 0)}</span>
-              </div>
-              <div class="text-xs text-stone-500">${p.weight || '250g'} · ${p.category || 'Assam Tea'}</div>
-              <div class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200/70">
-                Sold by: ${seller}
-              </div>
-            </div>
-
-            <!-- TWO CLEAR ACTIONS: BUY NOW (Single Item) & ADD TO BASKET (Multiple Items) -->
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="addToBasket('${p.id}')" class="btn-basket py-2.5 rounded-xl text-xs font-bold transition">
-                + Add to Basket
-              </button>
-              <button onclick="buyNow('${p.id}')" class="btn-buy py-2.5 rounded-xl text-xs font-bold transition shadow-sm">
-                Buy Now →
-              </button>
-            </div>
+          <div class="product-card">
+            <div class="product-img">${imgTag}</div>
+            <div class="product-title">${p.name}</div>
+            <div class="seller-tag">Sold by: ${p.seller_name || 'Luitpar Enterprises'}</div>
+            <div class="product-price">₹${p.price}</div>
+            <div class="product-rating"><span>★★★★★</span> ${p.rating || '4.8'}</div>
+            <button class="btn-outline" onclick="addToCart('${p.id}')">🧺 Add to Basket</button>
+            <button class="btn-solid" onclick="buyNow('${p.id}')">⚡ Buy Now</button>
           </div>
         `;
-      }).join('');
+      }).join("") || `<p style="grid-column:1/-1;color:var(--muted);">No products found.</p>`;
     }
 
-    // ------------------------------------------------------------
-    // SINGLE ITEM -> DIRECTLY OPEN MODE OF PAYMENT PAGE
-    // ------------------------------------------------------------
-    function buyNow(productId) {
-      const p = products.find(x => String(x.id) === String(productId));
-      if (!p) return;
-      isBuyNowMode = true;
-      activeCheckoutItems = [{ ...p, qty: 1 }];
-      document.getElementById('checkout-mode-badge').textContent = 'Express Buy Now (1 Item)';
-      renderCheckoutSummary();
-      showView('checkout');
+    // MULTI-ITEM BASKET
+    function addToCart(id) {
+      const item = products.find(p => String(p.id) === String(id));
+      if (!item) return;
+      const existing = cart.find(c => String(c.id) === String(id));
+      if (existing) existing.qty++;
+      else cart.push({ ...item, qty: 1 });
+      updateCartUI();
     }
 
-    // ------------------------------------------------------------
-    // MULTIPLE ITEMS -> BASKET & "VIEW BASKET" TAB
-    // ------------------------------------------------------------
-    function addToBasket(productId) {
-      const p = products.find(x => String(x.id) === String(productId));
-      if (!p) return;
-      const existing = basket.find(item => String(item.id) === String(productId));
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        basket.push({ ...p, qty: 1 });
-      }
-      updateBasketUI();
-      showToast(`${p.name} added to basket!`);
-    }
-
-    function changeBasketQty(productId, delta) {
-      const idx = basket.findIndex(item => String(item.id) === String(productId));
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(c => String(c.id) === String(id));
       if (idx === -1) return;
-      basket[idx].qty += delta;
-      if (basket[idx].qty <= 0) basket.splice(idx, 1);
-      updateBasketUI();
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
     }
 
-    function updateBasketUI() {
-      const totalQty = basket.reduce((s, i) => s + i.qty, 0);
-      const subtotal = basket.reduce((s, i) => s + Number(i.price || 0) * i.qty, 0);
-      const gst = +(subtotal * 0.05).toFixed(2);
+    function updateCartUI() {
+      const count = cart.reduce((s, c) => s + c.qty, 0);
+      const subtotal = cart.reduce((s, c) => s + Number(c.price) * c.qty, 0);
+      const gst = +(subtotal * GST_RATE).toFixed(2);
       const grand = +(subtotal + gst).toFixed(2);
 
-      document.getElementById('header-basket-count').textContent = totalQty;
-      document.getElementById('drawer-subtitle').textContent = `${totalQty} item${totalQty === 1 ? '' : 's'} in your basket`;
-      document.getElementById('drawer-subtotal').textContent = `₹${subtotal.toFixed(2)}`;
-      document.getElementById('drawer-gst').textContent = `₹${gst.toFixed(2)}`;
-      document.getElementById('drawer-total').textContent = `₹${grand.toFixed(2)}`;
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartSubtotal").textContent = "₹" + subtotal.toFixed(2);
+      document.getElementById("cartCgst").textContent = "₹" + (gst / 2).toFixed(2);
+      document.getElementById("cartSgst").textContent = "₹" + (gst / 2).toFixed(2);
+      document.getElementById("cartTotal").textContent = "₹" + grand.toFixed(2);
 
-      const mobileBar = document.getElementById('mobile-basket-bar');
-      if (totalQty > 0) {
-        mobileBar.classList.remove('hidden');
-        document.getElementById('mobile-bar-text').textContent = `${totalQty} Item${totalQty > 1 ? 's' : ''} · ₹${grand.toFixed(2)}`;
+      const mobileBar = document.getElementById("mobileBasketBar");
+      if (count > 0 && window.innerWidth <= 1024) {
+        mobileBar.style.display = "flex";
+        document.getElementById("mobileBasketText").textContent = `🧺 ${count} Item${count > 1 ? 's' : ''} · ₹${grand.toFixed(2)}`;
       } else {
-        mobileBar.classList.add('hidden');
+        mobileBar.style.display = "none";
       }
 
-      const container = document.getElementById('basket-items-container');
-      if (!basket.length) {
-        container.innerHTML = '<div class="text-center py-12 text-sm text-stone-400">Your basket is empty.<br/>Tap <strong>+ Add to Basket</strong> on any tea.</div>';
-        return;
-      }
-
-      container.innerHTML = basket.map(item => `
-        <div class="flex items-center gap-3 p-3 rounded-2xl border border-stone-200 bg-white">
-          <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-2xl shrink-0">🍵</div>
-          <div class="flex-1 min-w-0">
-            <div class="font-bold text-stone-900 text-sm truncate">${item.name}</div>
-            <div class="text-[11px] text-stone-500">Sold by: ${item.seller_name || 'Luitpar Enterprises'}</div>
-            <div class="text-xs font-bold text-emerald-900 mt-0.5">₹${(Number(item.price || 0) * item.qty).toFixed(2)}</div>
-          </div>
-          <div class="flex items-center gap-1.5 bg-stone-100 rounded-lg px-1.5 py-1">
-            <button onclick="changeBasketQty('${item.id}', -1)" class="w-6 h-6 rounded bg-white font-bold text-stone-700">-</button>
-            <span class="w-5 text-center text-xs font-bold">${item.qty}</span>
-            <button onclick="changeBasketQty('${item.id}', 1)" class="w-6 h-6 rounded bg-white font-bold text-stone-700">+</button>
-          </div>
-        </div>
-      `).join('');
+      document.getElementById("cartItems").innerHTML = cart.length
+        ? cart.map(c => `
+            <div class="cart-row">
+              <div>
+                <strong>${c.name}</strong><br/>
+                <small style="color:var(--muted);">Sold by: ${c.seller_name || 'Luitpar Enterprises'}</small><br/>
+                <small>₹${c.price} × ${c.qty} = <strong>₹${(c.price * c.qty).toFixed(2)}</strong></small>
+              </div>
+              <div class="qty-ctrl">
+                <button onclick="changeQty('${c.id}', -1)">-</button>
+                <span>${c.qty}</span>
+                <button onclick="changeQty('${c.id}', 1)">+</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p style="color:var(--muted);font-size:13px;">Your basket is empty.</p>`;
     }
 
-    function openBasketDrawer() {
-      document.getElementById('basket-overlay').classList.remove('hidden');
-      document.getElementById('basket-drawer').classList.remove('translate-x-full');
+    const drawer = document.getElementById("cartDrawer");
+    const backdrop = document.getElementById("drawerBackdrop");
+    function openCart() { drawer.classList.add("open"); backdrop.style.display = "block"; }
+    function closeCart() { drawer.classList.remove("open"); backdrop.style.display = "none"; }
+
+    document.getElementById("openCartBtn").onclick = openCart;
+    document.getElementById("closeCartBtn").onclick = closeCart;
+    backdrop.onclick = closeCart;
+
+    // SINGLE ITEM "BUY NOW" -> DIRECTLY OPENS MODE OF PAYMENT PAGE
+    function buyNow(id) {
+      const item = products.find(p => String(p.id) === String(id));
+      if (!item) return;
+      isBuyNowMode = true;
+      activeCheckoutItems = [{ ...item, qty: 1 }];
+      document.getElementById("checkout-mode-badge").textContent = "Express Buy Now (1 Item)";
+      prefillCustomerFields();
+      renderPaymentSummary();
+      switchPage('#payment');
     }
 
-    function closeBasketDrawer() {
-      document.getElementById('basket-overlay').classList.add('hidden');
-      document.getElementById('basket-drawer').classList.add('translate-x-full');
-    }
-
-    function proceedFromBasket() {
-      if (!basket.length) {
-        showToast('Your basket is empty.');
+    // MULTI-ITEM BASKET -> MODE OF PAYMENT PAGE
+    function openPaymentFromBasket() {
+      if (!cart.length) {
+        alert("Your basket is empty.");
         return;
       }
       isBuyNowMode = false;
-      activeCheckoutItems = basket.map(i => ({ ...i }));
-      document.getElementById('checkout-mode-badge').textContent = `Basket Checkout (${activeCheckoutItems.length} Items)`;
-      closeBasketDrawer();
-      renderCheckoutSummary();
-      showView('checkout');
+      activeCheckoutItems = cart.map(c => ({ ...c }));
+      document.getElementById("checkout-mode-badge").textContent = `Basket Checkout (${activeCheckoutItems.length} Items)`;
+      closeCart();
+      prefillCustomerFields();
+      renderPaymentSummary();
+      switchPage('#payment');
     }
 
-    // ------------------------------------------------------------
-    // CHECKOUT & MODE OF PAYMENT
-    // ------------------------------------------------------------
-    function togglePaymentDetails(mode) {
-      document.getElementById('upi-details-box').classList.toggle('hidden', mode !== 'UPI');
+    function prefillCustomerFields() {
+      try {
+        const saved = localStorage.getItem('luitpar_user');
+        if (saved) {
+          const u = JSON.parse(saved);
+          if (u.name && !document.getElementById('pm-name').value) document.getElementById('pm-name').value = u.name;
+          if (u.phone && !document.getElementById('pm-phone').value) document.getElementById('pm-phone').value = u.phone;
+        }
+      } catch (e) {}
     }
 
-    function renderCheckoutSummary() {
-      const subtotal = activeCheckoutItems.reduce((s, i) => s + Number(i.price || 0) * i.qty, 0);
-      const gstTotal = +(subtotal * 0.05).toFixed(2);
-      const grandTotal = +(subtotal + gstTotal).toFixed(2);
-      const stateVal = document.getElementById('cx-state').value;
+    function selectPayMode(mode) {
+      document.getElementById('opt-upi').classList.toggle('selected', mode === 'UPI');
+      document.getElementById('opt-cod').classList.toggle('selected', mode === 'COD');
+      document.querySelector(`input[name="pay_mode"][value="${mode}"]`).checked = true;
+      document.getElementById('pm-upi-box').style.display = mode === 'UPI' ? 'block' : 'none';
+    }
 
-      document.getElementById('checkout-items-list').innerHTML = activeCheckoutItems.map(i => `
-        <div class="flex justify-between gap-2 text-sm">
-          <div class="min-w-0">
-            <div class="font-semibold text-stone-900 truncate">${i.name} × ${i.qty}</div>
-            <div class="text-[11px] text-stone-500">${i.weight || '250g'} · Sold by: ${i.seller_name || 'Luitpar Enterprises'}</div>
+    function renderPaymentSummary() {
+      const state = document.getElementById('pm-state').value;
+      const isIntra = state === SELLER_STATE;
+      const subtotal = +activeCheckoutItems.reduce((s, i) => s + Number(i.price) * i.qty, 0).toFixed(2);
+      const gst = +(subtotal * GST_RATE).toFixed(2);
+      const grand = +(subtotal + gst).toFixed(2);
+
+      document.getElementById('pm-items-list').innerHTML = activeCheckoutItems.map(i => `
+        <div style="display:flex; justify-content:space-between; font-size:13px; border-bottom:1px dashed var(--border); padding-bottom:6px;">
+          <div>
+            <strong>${i.name} × ${i.qty}</strong><br/>
+            <small style="color:var(--muted);">Sold by: ${i.seller_name || 'Luitpar Enterprises'}</small>
           </div>
-          <div class="font-bold text-stone-800 shrink-0">₹${(Number(i.price || 0) * i.qty).toFixed(2)}</div>
+          <strong>₹${(Number(i.price) * i.qty).toFixed(2)}</strong>
         </div>
       `).join('');
 
-      document.getElementById('co-subtotal').textContent = `₹${subtotal.toFixed(2)}`;
-      document.getElementById('co-gst-rows').innerHTML = stateVal === 'Assam'
-        ? `<div class="flex justify-between"><span>CGST (2.5%)</span><span>₹${(gstTotal / 2).toFixed(2)}</span></div>
-           <div class="flex justify-between"><span>SGST (2.5%)</span><span>₹${(gstTotal / 2).toFixed(2)}</span></div>`
-        : `<div class="flex justify-between"><span>IGST (5%)</span><span>₹${gstTotal.toFixed(2)}</span></div>`;
-      document.getElementById('co-grand-total').textContent = `₹${grandTotal.toFixed(2)}`;
+      document.getElementById('pm-subtotal').textContent = '₹' + subtotal.toFixed(2);
+      document.getElementById('pm-gst-rows').innerHTML = isIntra
+        ? `<div style="display:flex; justify-content:space-between;"><span>CGST (2.5%)</span><span>₹${(gst/2).toFixed(2)}</span></div>
+           <div style="display:flex; justify-content:space-between;"><span>SGST (2.5%)</span><span>₹${(gst/2).toFixed(2)}</span></div>`
+        : `<div style="display:flex; justify-content:space-between;"><span>IGST (5%)</span><span>₹${gst.toFixed(2)}</span></div>`;
+      document.getElementById('pm-grand-total').textContent = '₹' + grand.toFixed(2);
 
-      // Generate live UPI QR code for the exact amount
-      const upiUri = `upi://pay?pa=${UPI_ID}&pn=Luitpar%20Enterprises&am=${grandTotal.toFixed(2)}&cu=INR`;
-      document.getElementById('upi-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}`;
+      const upiLink = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${grand.toFixed(2)}&cu=INR`;
+      document.getElementById('pm-upi-link').href = upiLink;
+      document.getElementById('pm-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiLink)}`;
     }
 
-    async function placeOrder() {
-      const name = document.getElementById('cx-name').value.trim();
-      const phone = document.getElementById('cx-phone').value.trim();
-      const address = document.getElementById('cx-address').value.trim();
-      const state = document.getElementById('cx-state').value;
-      const payMode = document.querySelector('input[name="pay_mode"]:checked').value;
-      const utr = document.getElementById('cx-utr').value.trim();
+    function copyUpiId() {
+      navigator.clipboard.writeText(MERCHANT_UPI);
+      alert('UPI ID copied: ' + MERCHANT_UPI);
+    }
 
-      if (!name || !phone || !address) {
-        showToast('Please fill in your name, mobile number, and address.');
+    async function confirmPaymentOrder() {
+      const customerName = document.getElementById('pm-name').value.trim();
+      const phone = document.getElementById('pm-phone').value.trim().replace(/\D/g, '');
+      const address = document.getElementById('pm-address').value.trim();
+      const state = document.getElementById('pm-state').value;
+      const payMode = document.querySelector('input[name="pay_mode"]:checked').value;
+      const utr = document.getElementById('pm-utr').value.trim();
+      const msg = document.getElementById('pm-msg');
+
+      if (!customerName || phone.length < 10 || !address) {
+        msg.style.color = '#b91c1c';
+        msg.textContent = 'Please fill in Name, 10-digit Mobile Number, and Address.';
         return;
       }
 
-      const subtotal = activeCheckoutItems.reduce((s, i) => s + Number(i.price || 0) * i.qty, 0);
-      const grandTotal = +(subtotal * 1.05).toFixed(2);
-      const orderRef = 'LP-' + Math.floor(100000 + Math.random() * 900000);
-      const itemsSummary = activeCheckoutItems.map(i => `${i.name} (${i.weight || '250g'}) x${i.qty}`).join(', ');
+      const subtotal = +activeCheckoutItems.reduce((s, i) => s + Number(i.price) * i.qty, 0).toFixed(2);
+      const gst = +(subtotal * GST_RATE).toFixed(2);
+      const grandTotal = +(subtotal + gst).toFixed(2);
+      const taxType = state === SELLER_STATE ? 'CGST 2.5% + SGST 2.5%' : 'IGST 5%';
+      const summary = activeCheckoutItems.map(i => `${i.name} (${i.qty}x₹${i.price})`).join(' | ') + ` [${taxType}]`;
 
-      const btn = document.getElementById('place-order-btn');
+      const orderId = 'ORD' + Math.floor(1000 + Math.random() * 9000);
+      const today = new Date().toISOString().split('T')[0];
+
+      const btn = document.getElementById('confirm-pay-btn');
       btn.disabled = true;
-      btn.textContent = 'Placing order...';
+      btn.textContent = 'Placing Order...';
 
       const { error } = await supabaseClient.from('customer_orders').insert([{
-        order_ref: orderRef,
-        customer_name: name,
+        order_id: orderId,
+        order_ref: orderId,
+        order_date: today,
+        customer_name: customerName,
         phone: phone,
         address: address,
-        state: state,
-        items_summary: itemsSummary,
-        grand_total: grandTotal,
-        sales_channel: 'Website',
-        status: payMode === 'UPI' && utr ? 'Processing' : 'Pending'
+        channel: 'Website',
+        product_name: summary,
+        quantity: activeCheckoutItems.reduce((s, i) => s + i.qty, 0),
+        total_amount: grandTotal,
+        order_status: 'Pending',
+        status: 'Pending',
+        payment_status: payMode === 'UPI' && utr ? 'Verification Pending' : 'Pending',
+        payment_method: payMode,
+        utr_number: payMode === 'UPI' && utr ? utr : null
       }]);
 
       btn.disabled = false;
       btn.textContent = 'Confirm & Place Order';
 
       if (error) {
-        showToast('Order error: ' + error.message);
+        msg.style.color = '#b91c1c';
+        msg.textContent = 'Could not place order: ' + error.message;
         return;
       }
 
       if (!isBuyNowMode) {
-        basket = [];
-        updateBasketUI();
+        cart = [];
+        updateCartUI();
       }
-      document.getElementById('success-order-ref').textContent = orderRef;
-      showView('success');
+      activeOrderId = orderId;
+      document.getElementById('pm-utr').value = '';
+      msg.style.color = '#15803d';
+      msg.textContent = `Order ${orderId} placed successfully!`;
+
+      setTimeout(() => {
+        switchPage('#orders');
+        trackLiveOrder(orderId);
+      }, 900);
     }
 
-    // Boot
-    updateBasketUI();
-    loadProducts();
+    async function submitUTR(orderId, utrNumber) {
+      const { data, error } = await supabaseClient
+        .from('customer_orders')
+        .update({
+          utr_number: utrNumber.trim(),
+          payment_status: 'Verification Pending',
+          paid_at: new Date().toISOString()
+        })
+        .eq('order_id', orderId)
+        .select();
+
+      if (error) {
+        alert('Could not save UTR: ' + error.message);
+        return null;
+      }
+      return data;
+    }
+
+    async function handleUtrSubmit() {
+      const utr = document.getElementById('utr-input').value.trim();
+      const statusMsg = document.getElementById('utr-status-msg');
+      const orderIdToUpdate = activeOrderId || document.getElementById('pay-order-id').textContent.trim();
+
+      if (!orderIdToUpdate || utr.length < 12) {
+        statusMsg.style.color = '#b91c1c';
+        statusMsg.textContent = 'Please enter a valid 12-digit UTR number.';
+        return;
+      }
+      statusMsg.style.color = '#555';
+      statusMsg.textContent = 'Submitting UTR...';
+      const result = await submitUTR(orderIdToUpdate, utr);
+      if (result) {
+        statusMsg.style.color = '#15803d';
+        statusMsg.textContent = 'UTR submitted! Payment verification is pending.';
+        document.getElementById('utr-input').value = '';
+        loadLiveOrders();
+      }
+    }
+
+    // Categories & Search
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        renderProducts();
+      };
+    });
+
+    document.getElementById("resetFilter").onclick = (e) => {
+      e.preventDefault();
+      activeCat = "All";
+      searchInput.value = "";
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === "All"));
+      renderProducts();
+    };
+    searchInput.addEventListener("input", renderProducts);
+
+    // LIVE ORDER HISTORY & TRACKING
+    function getStatusClass(status) {
+      const s = (status || '').toLowerCase();
+      if (s === 'delivered') return 'status-delivered';
+      if (s === 'shipped' || s === 'dispatched') return 'status-shipped';
+      return 'status-processing';
+    }
+    function getStatusStep(status) {
+      const s = (status || '').toLowerCase();
+      if (s === 'delivered') return 4;
+      if (s === 'shipped' || s === 'dispatched') return 3;
+      if (s === 'packed' || s === 'processing') return 2;
+      return 1;
+    }
+
+    async function loadLiveOrders() {
+      const tbody = document.getElementById('orderTableBody');
+      if (!tbody) return;
+
+      const saved = localStorage.getItem('luitpar_user');
+      if (!saved) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#666;">Please <a href="javascript:void(0)" onclick="showLoginBox()" style="color:#14452f;font-weight:bold;text-decoration:underline;">Login</a> to view your order history.</td></tr>`;
+        return;
+      }
+
+      let userPhone = '';
+      try { userPhone = (JSON.parse(saved).phone || '').replace(/\D/g, ''); } catch (e) {}
+      if (!userPhone) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#666;">No mobile number linked to this account yet.</td></tr>`;
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('customer_orders')
+        .select('*')
+        .eq('phone', userPhone)
+        .order('order_date', { ascending: false })
+        .limit(10);
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#b91c1c;">Could not load orders right now.</td></tr>`;
+        return;
+      }
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#666;">No orders found for ${userPhone}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.map(o => {
+        const ref = o.order_ref || o.order_id;
+        const status = o.order_status || o.status || 'Pending';
+        return `
+          <tr>
+            <td><strong>${ref}</strong></td>
+            <td>${o.order_date || '-'}</td>
+            <td>₹${Number(o.total_amount || 0).toFixed(2)}</td>
+            <td><span class="status-pill ${getStatusClass(status)}">${status}</span></td>
+            <td><a href="#track" class="view-all" onclick="trackLiveOrder('${ref}')">View Details</a></td>
+          </tr>
+        `;
+      }).join('');
+      trackLiveOrder(data[0].order_ref || data[0].order_id);
+    }
+
+    async function trackLiveOrder(orderRef) {
+      const ref = (orderRef || '').trim();
+      const idLabel = document.getElementById('trackedIdLabel');
+      const noteEl = document.getElementById('trackNote');
+      const steps = document.querySelectorAll('#stepper .step');
+      if (!ref) { noteEl.textContent = 'Please enter a valid Order No.'; return; }
+
+      idLabel.textContent = ref;
+      const { data, error } = await supabaseClient
+        .from('customer_orders')
+        .select('*')
+        .or(`order_ref.eq.${ref},order_id.eq.${ref}`)
+        .maybeSingle();
+
+      if (error || !data) {
+        noteEl.textContent = `Order "${ref}" not found.`;
+        steps.forEach(el => el.classList.remove('done'));
+        return;
+      }
+      const status = data.order_status || data.status || 'Pending';
+      const stepNum = getStatusStep(status);
+      steps.forEach((el, i) => el.classList.toggle('done', i < stepNum));
+      noteEl.textContent = `🚚 Order ${ref} — Status: ${status} | Payment: ${data.payment_status || 'Pending'} | Total: ₹${Number(data.total_amount || 0).toFixed(2)}`;
+    }
+
+    document.getElementById('trackBtn').onclick = () => trackLiveOrder(document.getElementById('orderRefInput').value);
+
+    // AUTHENTICATION & USER DISPLAY
+    function updateAllUserNames() {
+      try {
+        const saved = localStorage.getItem('luitpar_user');
+        let name = 'Guest', initials = 'GU';
+        if (saved) {
+          const user = JSON.parse(saved);
+          if (user && user.name && user.name.trim()) {
+            name = user.name.trim();
+            const parts = name.split(/\s+/);
+            initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+          }
+        }
+        document.querySelectorAll('.dynamic-user-name').forEach(el => el.textContent = name);
+        document.querySelectorAll('.dynamic-user-initials').forEach(el => el.textContent = initials);
+      } catch (e) {}
+    }
+
+    function hideAllAuthBoxes() {
+      ['logout-confirm-box', 'login-box', 'signup-box', 'forgot-box', 'reset-pass-box'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    }
+    function handleLogout() {
+      document.getElementById('auth-overlay').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      hideAllAuthBoxes();
+      document.getElementById('logout-confirm-title').textContent = 'Are you sure to Logout?';
+      document.getElementById('logout-confirm-msg').textContent = '';
+      document.getElementById('logout-confirm-buttons').style.display = 'block';
+      document.getElementById('logout-confirm-box').style.display = 'block';
+    }
+    function closeLogoutPopup() { document.getElementById('auth-overlay').style.display = 'none'; hideAllAuthBoxes(); document.body.style.overflow = ''; }
+    function closeAuthOverlay() { document.getElementById('auth-overlay').style.display = 'none'; hideAllAuthBoxes(); document.body.style.overflow = ''; }
+    function showLoginBox() { document.getElementById('auth-overlay').style.display = 'flex'; document.body.style.overflow = 'hidden'; hideAllAuthBoxes(); document.getElementById('login-box').style.display = 'block'; }
+    function showSignupBox() { hideAllAuthBoxes(); document.getElementById('signup-box').style.display = 'block'; }
+    function showForgotBox() { hideAllAuthBoxes(); document.getElementById('forgot-box').style.display = 'block'; }
+
+    async function confirmLogout() {
+      await supabaseClient.auth.signOut();
+      localStorage.removeItem('luitpar_user');
+      localStorage.removeItem('user_phone');
+      localStorage.removeItem('user_email');
+      sessionStorage.clear();
+      updateAllUserNames();
+      document.getElementById('logout-confirm-title').textContent = 'You successfully logged out.';
+      document.getElementById('logout-confirm-msg').textContent = 'Opening Login...';
+      document.getElementById('logout-confirm-buttons').style.display = 'none';
+      setTimeout(() => showLoginBox(), 1000);
+    }
+
+    async function handleCustomerLogin() {
+      const input = document.getElementById('li-email').value.trim();
+      const password = document.getElementById('li-pass').value;
+      const msg = document.getElementById('li-msg');
+      if (!input || !password) { msg.style.color = 'red'; msg.textContent = 'Enter Mobile/Email and Password.'; return; }
+
+      let loginEmail = input.toLowerCase();
+      const digitsOnly = input.replace(/\D/g, '');
+      if (!input.includes('@') && digitsOnly.length === 10) {
+        const { data: profile } = await supabaseClient.from('customer_profiles').select('email').eq('phone', digitsOnly).maybeSingle();
+        if (!profile || !profile.email) { msg.style.color = 'red'; msg.textContent = 'No account found with this Mobile Number.'; return; }
+        loginEmail = profile.email;
+      }
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email: loginEmail, password });
+      if (error) { msg.style.color = 'red'; msg.textContent = error.message; return; }
+      const meta = data.user.user_metadata || {};
+      localStorage.setItem('luitpar_user', JSON.stringify({
+        name: meta.full_name || loginEmail.split('@')[0],
+        phone: meta.phone || (digitsOnly.length === 10 ? digitsOnly : ''),
+        email: data.user.email
+      }));
+      updateAllUserNames();
+      msg.style.color = 'green'; msg.textContent = 'Login successful!';
+      setTimeout(() => window.location.reload(), 800);
+    }
+
+    async function handleCustomerSignup() {
+      const name = document.getElementById('su-name').value.trim();
+      const phone = document.getElementById('su-phone').value.trim().replace(/\D/g, '');
+      const email = document.getElementById('su-email').value.trim().toLowerCase();
+      const password = document.getElementById('su-pass').value;
+      const msg = document.getElementById('su-msg');
+      if (!name || phone.length !== 10 || !email || password.length < 6) {
+        msg.style.color = 'red'; msg.textContent = 'Enter valid Name, 10-digit Mobile, Email, and Password (min 6 chars).'; return;
+      }
+      const { data: existing } = await supabaseClient.from('customer_profiles').select('id').or(`phone.eq.${phone},email.eq.${email}`).limit(1);
+      if (existing && existing.length > 0) { msg.style.color = 'red'; msg.textContent = 'Already registered. Please Login.'; return; }
+      const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: name, phone } } });
+      if (error) { msg.style.color = 'red'; msg.textContent = error.message; return; }
+      if (data && data.user) {
+        await supabaseClient.from('customer_profiles').insert([{ id: data.user.id, full_name: name, phone, email }]);
+      }
+      localStorage.setItem('luitpar_user', JSON.stringify({ name, phone, email }));
+      updateAllUserNames();
+      msg.style.color = 'green'; msg.textContent = 'Account created successfully!';
+      setTimeout(() => window.location.reload(), 1000);
+    }
+
+    async function handleForgotPassword() {
+      const email = document.getElementById('fp-email').value.trim().toLowerCase();
+      const msg = document.getElementById('fp-msg');
+      if (!email) { msg.style.color = 'red'; msg.textContent = 'Enter your registered Email ID.'; return; }
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+      msg.style.color = error ? 'red' : 'green';
+      msg.textContent = error ? error.message : 'Password reset link sent! Check your email.';
+    }
+
+    async function handleUpdateNewPassword() {
+      const newPassword = document.getElementById('rp-pass').value;
+      const msg = document.getElementById('rp-msg');
+      if (newPassword.length < 6) { msg.style.color = 'red'; msg.textContent = 'Password must be at least 6 characters.'; return; }
+      const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+      if (error) { msg.style.color = 'red'; msg.textContent = error.message; }
+      else { msg.style.color = 'green'; msg.textContent = 'Password updated! Opening Login...'; setTimeout(() => showLoginBox(), 1200); }
+    }
+
+    supabaseClient.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        document.getElementById('auth-overlay').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        hideAllAuthBoxes();
+        document.getElementById('reset-pass-box').style.display = 'block';
+      }
+    });
+
+    // TAB / PAGE SWITCHING
+    function switchPage(pageId) {
+      const hero = document.querySelector('.hero-wrap');
+      const productsSec = document.getElementById('products');
+      const ordersSec = document.getElementById('orders');
+      const paymentSec = document.getElementById('payment');
+      const mobileQuick = document.querySelector('.mobile-quick-nav');
+
+      document.querySelectorAll('.nav-links a, .mobile-bottom-nav a').forEach(a => {
+        a.classList.remove('active');
+        if (a.getAttribute('href') === pageId) a.classList.add('active');
+      });
+
+      if (hero) hero.style.display = 'none';
+      if (productsSec) productsSec.style.display = 'none';
+      if (ordersSec) ordersSec.style.display = 'none';
+      if (paymentSec) paymentSec.classList.remove('active');
+      if (mobileQuick) mobileQuick.style.display = 'none';
+
+      if (pageId === '#home') {
+        if (hero) hero.style.display = '';
+        if (productsSec) productsSec.style.display = '';
+        if (ordersSec) ordersSec.style.display = '';
+        if (mobileQuick) mobileQuick.style.display = '';
+      } else if (pageId === '#products') {
+        if (productsSec) productsSec.style.display = 'grid';
+      } else if (pageId === '#payment') {
+        if (paymentSec) paymentSec.classList.add('active');
+      } else if (pageId === '#orders' || pageId === '#track') {
+        if (ordersSec) ordersSec.style.display = 'grid';
+        loadLiveOrders();
+      } else if (pageId === '#account') {
+        if (hero) hero.style.display = 'grid';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-links a, .mobile-bottom-nav a, .mobile-quick-nav a, .account-menu a').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const targetId = link.getAttribute('href');
+        if (targetId && targetId.startsWith('#')) {
+          e.preventDefault();
+          switchPage(targetId);
+        }
+      });
+    });
+
+    // BOOT
+    updateAllUserNames();
+    updateCartUI();
+    loadLiveProducts();
+    loadLiveOrders();
+    switchPage('#home');
   </script>
 </body>
 </html>
