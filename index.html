@@ -29,7 +29,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    section, aside, main, #home, #products, #orders, #track, #account, #payment { scroll-margin-top: 90px; }
+    section, aside, main, #home, #products, #orders, #track, #account, #payment, #addresses { scroll-margin-top: 90px; }
 
     body {
       font-family: 'Poppins', sans-serif;
@@ -93,14 +93,14 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 16px;
-      font-size: 14px;
+      gap: 14px;
+      font-size: 13.5px;
       font-weight: 500;
     }
     .nav-links a.active {
       background: var(--green-dark);
       color: #fff;
-      padding: 6px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
     }
     .nav-links a:hover:not(.active) { color: var(--green-leaf); }
@@ -116,7 +116,7 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 6px 14px;
-      width: 200px;
+      width: 190px;
     }
     .search-box input {
       border: none;
@@ -317,7 +317,7 @@
     }
     .trust-item { display: flex; align-items: center; gap: 10px; }
 
-    /* Products Section */
+    /* Products & General Section Cards */
     .section-card {
       background: var(--white);
       border: 1px solid var(--border);
@@ -330,6 +330,8 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .section-head h2 {
       font-size: 18px;
@@ -404,6 +406,84 @@
     }
     .btn-outline:hover { background: var(--green-soft); }
     .btn-solid:hover { background: var(--green-mid); }
+    .btn-solid:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Addresses Tab Section */
+    .addresses-section {
+      display: none;
+      max-width: 980px;
+      margin: 0 auto 24px;
+    }
+    .addresses-section.active { display: block; }
+    .address-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .addr-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .addr-card.default {
+      border-color: var(--green-dark);
+      background: var(--green-soft);
+    }
+    .addr-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--green-dark);
+      color: #fff;
+    }
+    .addr-type-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--green-dark);
+    }
+    .addr-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+    .addr-actions button {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--green-dark);
+    }
+    .addr-actions button.del { color: #b91c1c; border-color: #fecaca; }
+    .saved-addr-chip {
+      text-align: left;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .saved-addr-chip.active {
+      border-color: var(--green-dark);
+      background: var(--green-soft);
+    }
 
     /* Mode of Payment Page */
     .payment-page {
@@ -619,6 +699,7 @@
       .product-grid { grid-template-columns: repeat(2, 1fr); }
       .bottom-grid { grid-template-columns: 1fr; }
       .payment-grid { grid-template-columns: 1fr; }
+      .address-grid { grid-template-columns: 1fr; }
       .nav-links, .search-box { display: none; }
       .menu-toggle { display: block; }
     }
@@ -668,9 +749,9 @@
         <a href="#home" class="active">Home</a>
         <a href="#products">Shop</a>
         <a href="#orders">My Orders</a>
+        <a href="#addresses">My Addresses</a>
         <a href="#track">Track Order</a>
         <a href="#account">My Account</a>
-        <a href="#track">Support</a>
       </nav>
 
       <div class="header-actions">
@@ -708,7 +789,7 @@
         </div>
         <ul class="account-menu">
           <li><a href="#orders">📦 My Orders</a></li>
-          <li><a href="#orders">📍 My Addresses</a></li>
+          <li><a href="#addresses">📍 My Addresses (<span id="acct-addr-count">0</span>/5)</a></li>
           <li><a href="#products">♡ Wishlist</a></li>
         </ul>
       </aside>
@@ -718,8 +799,8 @@
     <div class="mobile-quick-nav">
       <a href="#products" class="quick-item"><span>🛍️</span>Shop</a>
       <a href="#orders" class="quick-item"><span>📦</span>My Orders</a>
-      <a href="#track" class="quick-item"><span>📍</span>Track Order</a>
-      <a href="#account" class="quick-item"><span>👤</span>My Account</a>
+      <a href="#addresses" class="quick-item"><span>📍</span>Addresses</a>
+      <a href="#account" class="quick-item"><span>👤</span>Account</a>
     </div>
 
     <!-- Main 3-Column Store Area -->
@@ -795,6 +876,77 @@
     </section>
 
     <!-- ============================================================ -->
+    <!-- MY ADDRESSES TAB (Customer can save up to 5 addresses) -->
+    <!-- ============================================================ -->
+    <section id="addresses" class="addresses-section">
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <h2>📍 My Delivery Addresses</h2>
+            <p style="font-size:12px; color:var(--muted); margin-top:2px;">Save up to <strong>5 delivery addresses</strong> for fast one-click checkout.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="address-limit-badge" class="status-pill status-delivered">0 / 5 Saved</span>
+            <button type="button" id="toggle-addr-form-btn" class="btn-solid" style="width:auto; padding:8px 14px;" onclick="openAddressForm()">+ Add New Address</button>
+          </div>
+        </div>
+
+        <!-- Add / Edit Address Form -->
+        <form id="address-form-box" onsubmit="saveCustomerAddress(event)" style="display:none; background:var(--green-soft); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong id="addr-form-title" style="color:var(--green-dark); font-size:14px;">Add New Delivery Address</strong>
+            <button type="button" onclick="closeAddressForm()" style="background:none; border:none; font-size:18px; color:var(--muted);">✕</button>
+          </div>
+          <input type="hidden" id="addr-edit-id" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Address Label *</label>
+              <select id="addr-label" class="form-field" style="margin-bottom:0; background:#fff;">
+                <option value="Home">🏠 Home</option>
+                <option value="Office">🏢 Office</option>
+                <option value="Other">📍 Other</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Recipient Name *</label>
+              <input id="addr-name" type="text" required class="form-field" style="margin-bottom:0;" placeholder="Full Name" />
+            </div>
+            <div>
+              <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Mobile Number (10 digits) *</label>
+              <input id="addr-phone" type="tel" required maxlength="10" class="form-field" style="margin-bottom:0;" placeholder="e.g. 9876543210" />
+            </div>
+            <div>
+              <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">PIN Code *</label>
+              <input id="addr-pin" type="text" required maxlength="6" class="form-field" style="margin-bottom:0;" placeholder="e.g. 783101" />
+            </div>
+            <div style="grid-column:1/-1;">
+              <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">House / Street / Locality / City *</label>
+              <textarea id="addr-line" rows="2" required class="form-field" style="margin-bottom:0;" placeholder="Full address with landmark and city"></textarea>
+            </div>
+            <div>
+              <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">State (for GST) *</label>
+              <select id="addr-state" class="form-field" style="margin-bottom:0; background:#fff;">
+                <option value="Assam">Assam (CGST 2.5% + SGST 2.5%)</option>
+                <option value="Other">Outside Assam (IGST 5%)</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; padding-top:18px;">
+              <input id="addr-default" type="checkbox" style="width:16px; height:16px; accent-color:var(--green-dark);" />
+              <label for="addr-default" style="font-size:12.5px; font-weight:600; cursor:pointer;">Set as default address</label>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+            <button type="button" onclick="closeAddressForm()" class="btn-outline" style="width:auto; padding:8px 16px; margin:0;">Cancel</button>
+            <button type="submit" class="btn-solid" style="width:auto; padding:8px 18px;">Save Address</button>
+          </div>
+        </form>
+
+        <!-- Saved Addresses List -->
+        <div id="saved-addresses-grid" class="address-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
     <!-- MODE OF PAYMENT PAGE (Opens on "Buy Now" OR from "View Basket") -->
     <!-- ============================================================ -->
     <section id="payment" class="payment-page">
@@ -806,7 +958,17 @@
       <div class="payment-grid">
         <!-- Left: Delivery + Mode of Payment -->
         <div class="section-card">
-          <h2 style="font-size:17px; color:var(--green-dark); margin-bottom:12px;">1. Delivery Details</h2>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 style="font-size:17px; color:var(--green-dark);">1. Delivery Details</h2>
+            <a href="#addresses" onclick="switchPage('#addresses')" class="view-all" style="font-size:12px;">Manage Addresses →</a>
+          </div>
+
+          <!-- Quick Saved Address Selector -->
+          <div id="checkout-saved-addresses" style="display:none; margin-bottom:12px;">
+            <div style="font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:6px;">Select a Saved Address:</div>
+            <div id="checkout-addr-chips" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:8px;"></div>
+          </div>
+
           <input id="pm-name" type="text" class="form-field" placeholder="Full Name *" />
           <input id="pm-phone" type="tel" class="form-field" placeholder="Mobile Number (10 digits) *" />
           <textarea id="pm-address" rows="2" class="form-field" placeholder="Full Delivery Address (House, Street, City, PIN) *"></textarea>
@@ -926,9 +1088,9 @@
   <nav class="mobile-bottom-nav">
     <a href="#home" class="active"><span>🏠</span>Home</a>
     <a href="#orders"><span>📦</span>Orders</a>
-    <a href="#track"><span>📍</span>Track</a>
+    <a href="#addresses"><span>📍</span>Addresses</a>
+    <a href="#track"><span>🚚</span>Track</a>
     <a href="#account"><span>👤</span>Account</a>
-    <a href="#products"><span>⋯</span>More</a>
   </nav>
 
   <!-- Basket Drawer -->
@@ -1030,6 +1192,7 @@
     const MERCHANT_NAME = 'LUITPAR Enterprises';
     const SELLER_STATE = 'Assam';
     const GST_RATE = 0.05;
+    const MAX_ADDRESSES = 5;
 
     let products = [
       { id: 1, name: "Luitpar Premium Tea (100g)", category: "CTC Tea", price: 99, rating: "4.8 (1.2k)", seller_name: "Luitpar Enterprises" },
@@ -1046,6 +1209,216 @@
     let activeOrderId = null;
     let activeCat = "All";
 
+    // ============================================================
+    // SAVED ADDRESSES (UP TO 5 PER CUSTOMER)
+    // ============================================================
+    function getAddressStorageKey() {
+      try {
+        const saved = localStorage.getItem('luitpar_user');
+        if (saved) {
+          const u = JSON.parse(saved);
+          const id = (u.phone || u.email || '').trim();
+          if (id) return 'luitpar_addresses_' + id;
+        }
+      } catch (e) {}
+      return 'luitpar_addresses_guest';
+    }
+
+    function getSavedAddresses() {
+      try {
+        const raw = localStorage.getItem(getAddressStorageKey());
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.slice(0, MAX_ADDRESSES) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setSavedAddresses(list) {
+      const trimmed = list.slice(0, MAX_ADDRESSES);
+      localStorage.setItem(getAddressStorageKey(), JSON.stringify(trimmed));
+      renderAddressesUI();
+    }
+
+    function openAddressForm(editId = null) {
+      const list = getSavedAddresses();
+      const box = document.getElementById('address-form-box');
+      if (!editId && list.length >= MAX_ADDRESSES) {
+        alert('You can save a maximum of 5 addresses. Please delete or edit an existing address.');
+        return;
+      }
+
+      document.getElementById('addr-edit-id').value = '';
+      document.getElementById('addr-label').value = 'Home';
+      document.getElementById('addr-name').value = '';
+      document.getElementById('addr-phone').value = '';
+      document.getElementById('addr-pin').value = '';
+      document.getElementById('addr-line').value = '';
+      document.getElementById('addr-state').value = 'Assam';
+      document.getElementById('addr-default').checked = list.length === 0;
+
+      if (editId) {
+        const addr = list.find(a => String(a.id) === String(editId));
+        if (addr) {
+          document.getElementById('addr-form-title').textContent = 'Edit Delivery Address';
+          document.getElementById('addr-edit-id').value = addr.id;
+          document.getElementById('addr-label').value = addr.label || 'Home';
+          document.getElementById('addr-name').value = addr.name || '';
+          document.getElementById('addr-phone').value = addr.phone || '';
+          document.getElementById('addr-pin').value = addr.pin || '';
+          document.getElementById('addr-line').value = addr.line || '';
+          document.getElementById('addr-state').value = addr.state || 'Assam';
+          document.getElementById('addr-default').checked = !!addr.isDefault;
+        }
+      } else {
+        document.getElementById('addr-form-title').textContent = 'Add New Delivery Address';
+        try {
+          const u = JSON.parse(localStorage.getItem('luitpar_user') || '{}');
+          if (u.name) document.getElementById('addr-name').value = u.name;
+          if (u.phone) document.getElementById('addr-phone').value = u.phone;
+        } catch (e) {}
+      }
+
+      box.style.display = 'block';
+    }
+
+    function closeAddressForm() {
+      document.getElementById('address-form-box').style.display = 'none';
+    }
+
+    function saveCustomerAddress(e) {
+      e.preventDefault();
+      let list = getSavedAddresses();
+      const editId = document.getElementById('addr-edit-id').value;
+
+      if (!editId && list.length >= MAX_ADDRESSES) {
+        alert('Maximum 5 addresses allowed.');
+        return;
+      }
+
+      const entry = {
+        id: editId || ('ADDR-' + Date.now()),
+        label: document.getElementById('addr-label').value,
+        name: document.getElementById('addr-name').value.trim(),
+        phone: document.getElementById('addr-phone').value.trim().replace(/\D/g, ''),
+        pin: document.getElementById('addr-pin').value.trim(),
+        line: document.getElementById('addr-line').value.trim(),
+        state: document.getElementById('addr-state').value,
+        isDefault: document.getElementById('addr-default').checked
+      };
+
+      if (entry.isDefault) {
+        list = list.map(a => ({ ...a, isDefault: false }));
+      }
+
+      if (editId) {
+        list = list.map(a => String(a.id) === String(editId) ? entry : a);
+      } else {
+        list.push(entry);
+      }
+
+      if (!list.some(a => a.isDefault) && list.length > 0) {
+        list[0].isDefault = true;
+      }
+
+      setSavedAddresses(list);
+      closeAddressForm();
+    }
+
+    function makeDefaultAddress(id) {
+      const list = getSavedAddresses().map(a => ({
+        ...a,
+        isDefault: String(a.id) === String(id)
+      }));
+      setSavedAddresses(list);
+    }
+
+    function deleteCustomerAddress(id) {
+      if (!confirm('Remove this saved address?')) return;
+      let list = getSavedAddresses().filter(a => String(a.id) !== String(id));
+      if (list.length > 0 && !list.some(a => a.isDefault)) {
+        list[0].isDefault = true;
+      }
+      setSavedAddresses(list);
+    }
+
+    function renderAddressesUI() {
+      const list = getSavedAddresses();
+      const countBadge = document.getElementById('address-limit-badge');
+      const acctCount = document.getElementById('acct-addr-count');
+      const addBtn = document.getElementById('toggle-addr-form-btn');
+      const grid = document.getElementById('saved-addresses-grid');
+
+      if (countBadge) countBadge.textContent = `${list.length} / ${MAX_ADDRESSES} Saved`;
+      if (acctCount) acctCount.textContent = list.length;
+      if (addBtn) {
+        addBtn.disabled = list.length >= MAX_ADDRESSES;
+        addBtn.textContent = list.length >= MAX_ADDRESSES ? 'Limit Reached (5/5)' : '+ Add New Address';
+      }
+
+      if (!grid) return;
+      if (!list.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:28px; color:var(--muted); font-size:13px; border:1px dashed var(--border); border-radius:12px;">No saved addresses yet. Click <strong>+ Add New Address</strong> to save up to 5 delivery addresses.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(a => `
+        <div class="addr-card ${a.isDefault ? 'default' : ''}">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="addr-type-pill">${a.label || 'Home'}</span>
+              ${a.isDefault ? '<span class="addr-badge">Default</span>' : ''}
+            </div>
+            <strong style="font-size:14px; display:block; color:var(--green-dark);">${a.name}</strong>
+            <div style="font-size:12.5px; color:var(--text); margin:4px 0;">${a.line}${a.pin ? ' — PIN: ' + a.pin : ''}</div>
+            <div style="font-size:12px; color:var(--muted);">📞 ${a.phone} · State: <strong>${a.state}</strong></div>
+          </div>
+          <div class="addr-actions">
+            <button type="button" onclick="openAddressForm('${a.id}')">✏️ Edit</button>
+            ${!a.isDefault ? `<button type="button" onclick="makeDefaultAddress('${a.id}')">✓ Set Default</button>` : ''}
+            <button type="button" class="del" onclick="deleteCustomerAddress('${a.id}')">✕ Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function applySavedAddressToCheckout(addrId) {
+      const addr = getSavedAddresses().find(a => String(a.id) === String(addrId));
+      if (!addr) return;
+      document.getElementById('pm-name').value = addr.name || '';
+      document.getElementById('pm-phone').value = addr.phone || '';
+      document.getElementById('pm-address').value = addr.pin ? `${addr.line} - ${addr.pin}` : addr.line;
+      document.getElementById('pm-state').value = addr.state || 'Assam';
+
+      document.querySelectorAll('.saved-addr-chip').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === String(addrId));
+      });
+      renderPaymentSummary();
+    }
+
+    function renderCheckoutSavedAddresses() {
+      const list = getSavedAddresses();
+      const wrap = document.getElementById('checkout-saved-addresses');
+      const chips = document.getElementById('checkout-addr-chips');
+      if (!list.length) {
+        wrap.style.display = 'none';
+        return;
+      }
+      wrap.style.display = 'block';
+      chips.innerHTML = list.map(a => `
+        <button type="button" class="saved-addr-chip ${a.isDefault ? 'active' : ''}" data-id="${a.id}" onclick="applySavedAddressToCheckout('${a.id}')">
+          <strong style="display:block; color:var(--green-dark);">${a.label} ${a.isDefault ? '(Default)' : ''}</strong>
+          <span style="display:block; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${a.name} · ${a.line}</span>
+        </button>
+      `).join('');
+
+      const def = list.find(a => a.isDefault) || list[0];
+      if (def) applySavedAddressToCheckout(def.id);
+    }
+
+    // ============================================================
+    // PRODUCTS & BASKET
+    // ============================================================
     const productGrid = document.getElementById("productGrid");
     const searchInput = document.getElementById("searchInput");
 
@@ -1090,7 +1463,6 @@
       }).join("") || `<p style="grid-column:1/-1;color:var(--muted);">No products found.</p>`;
     }
 
-    // MULTI-ITEM BASKET
     function addToCart(id) {
       const item = products.find(p => String(p.id) === String(id));
       if (!item) return;
@@ -1163,6 +1535,7 @@
       activeCheckoutItems = [{ ...item, qty: 1 }];
       document.getElementById("checkout-mode-badge").textContent = "Express Buy Now (1 Item)";
       prefillCustomerFields();
+      renderCheckoutSavedAddresses();
       renderPaymentSummary();
       switchPage('#payment');
     }
@@ -1178,6 +1551,7 @@
       document.getElementById("checkout-mode-badge").textContent = `Basket Checkout (${activeCheckoutItems.length} Items)`;
       closeCart();
       prefillCustomerFields();
+      renderCheckoutSavedAddresses();
       renderPaymentSummary();
       switchPage('#payment');
     }
@@ -1499,6 +1873,7 @@
       localStorage.removeItem('user_email');
       sessionStorage.clear();
       updateAllUserNames();
+      renderAddressesUI();
       document.getElementById('logout-confirm-title').textContent = 'You successfully logged out.';
       document.getElementById('logout-confirm-msg').textContent = 'Opening Login...';
       document.getElementById('logout-confirm-buttons').style.display = 'none';
@@ -1528,6 +1903,7 @@
         email: data.user.email
       }));
       updateAllUserNames();
+      renderAddressesUI();
       msg.style.color = 'green'; msg.textContent = 'Login successful!';
       setTimeout(() => window.location.reload(), 800);
     }
@@ -1550,6 +1926,7 @@
       }
       localStorage.setItem('luitpar_user', JSON.stringify({ name, phone, email }));
       updateAllUserNames();
+      renderAddressesUI();
       msg.style.color = 'green'; msg.textContent = 'Account created successfully!';
       setTimeout(() => window.location.reload(), 1000);
     }
@@ -1587,6 +1964,7 @@
       const productsSec = document.getElementById('products');
       const ordersSec = document.getElementById('orders');
       const paymentSec = document.getElementById('payment');
+      const addressesSec = document.getElementById('addresses');
       const mobileQuick = document.querySelector('.mobile-quick-nav');
 
       document.querySelectorAll('.nav-links a, .mobile-bottom-nav a').forEach(a => {
@@ -1598,6 +1976,7 @@
       if (productsSec) productsSec.style.display = 'none';
       if (ordersSec) ordersSec.style.display = 'none';
       if (paymentSec) paymentSec.classList.remove('active');
+      if (addressesSec) addressesSec.classList.remove('active');
       if (mobileQuick) mobileQuick.style.display = 'none';
 
       if (pageId === '#home') {
@@ -1607,6 +1986,9 @@
         if (mobileQuick) mobileQuick.style.display = '';
       } else if (pageId === '#products') {
         if (productsSec) productsSec.style.display = 'grid';
+      } else if (pageId === '#addresses') {
+        if (addressesSec) addressesSec.classList.add('active');
+        renderAddressesUI();
       } else if (pageId === '#payment') {
         if (paymentSec) paymentSec.classList.add('active');
       } else if (pageId === '#orders' || pageId === '#track') {
@@ -1614,6 +1996,8 @@
         loadLiveOrders();
       } else if (pageId === '#account') {
         if (hero) hero.style.display = 'grid';
+        if (addressesSec) addressesSec.classList.add('active');
+        renderAddressesUI();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1630,6 +2014,7 @@
 
     // BOOT
     updateAllUserNames();
+    renderAddressesUI();
     updateCartUI();
     loadLiveProducts();
     loadLiveOrders();
